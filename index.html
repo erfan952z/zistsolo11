@@ -10,6 +10,73 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <!-- Supabase SDK -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <!-- Three.js r128 برای نقشه سه‌بعدی فصل‌ها -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <style>
+    #biosolo-3d-map-stage {
+      position: relative;
+      width: 100%;
+      height: 460px;
+      border-radius: 1.75rem;
+      background: radial-gradient(circle at 50% 44%, var(--stage-glow, rgba(99, 102, 241, 0.36)) 0%, rgba(11, 16, 34, 0.94) 58%, #050811 100%);
+      transition: background 0.75s ease;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 20px 45px -15px rgba(0, 0, 0, 0.75);
+    }
+    @media (min-width: 640px) {
+      #biosolo-3d-map-stage {
+        height: 510px;
+      }
+    }
+    .map3d-glass-pill {
+      background: rgba(15, 23, 42, 0.58);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 8px 24px -6px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+    }
+    .map3d-glass-dock {
+      background: linear-gradient(180deg, rgba(20, 29, 54, 0.78) 0%, rgba(9, 14, 28, 0.92) 100%);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      box-shadow: 0 18px 40px -10px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+    }
+    .map3d-hollow-numeral {
+      font-weight: 900;
+      color: transparent;
+      -webkit-text-stroke: 2.5px rgba(255, 255, 255, 0.22);
+      text-shadow: 0 0 38px var(--stage-glow, rgba(99, 102, 241, 0.45));
+      transition: transform 0.2s ease-out, text-shadow 0.6s ease;
+      pointer-events: none;
+    }
+    @keyframes map3dChestFloat {
+      0%, 100% { transform: translateY(0px) rotate(-2deg); }
+      50% { transform: translateY(-4px) rotate(2deg); }
+    }
+    .map3d-chest-animate {
+      animation: map3dChestFloat 3.2s ease-in-out infinite;
+    }
+    .map3d-goftar-drawer {
+      transition: max-height 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease, transform 0.3s ease;
+      transform-origin: top right;
+    }
+    .map3d-drawer-closed {
+      max-height: 0px;
+      opacity: 0;
+      transform: scale(0.96) translateY(-6px);
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .map3d-drawer-open {
+      max-height: 260px;
+      opacity: 1;
+      transform: scale(1) translateY(0px);
+      pointer-events: auto;
+      overflow-y: auto;
+    }
+  </style>
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -889,7 +956,137 @@
         <div id="daily-quests-list" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"></div>
       </div>
 
-      <div id="chapters-path-container" class="relative space-y-4 pb-6"></div>
+      <!-- 3D WEBGL CHAPTER MAP STAGE -->
+      <div id="biosolo-3d-map-stage" class="flex flex-col justify-between p-3.5 sm:p-5 select-none">
+        <!-- WebGL Three.js Canvas -->
+        <canvas id="biosolo-webgl-canvas" class="absolute inset-0 w-full h-full z-0 cursor-grab active:cursor-grabbing"></canvas>
+
+        <!-- CSS 3D Fallback Layer -->
+        <div id="webgl-fallback-layer" class="hidden absolute inset-0 z-0 items-center justify-center"></div>
+
+        <!-- Giant Hollow Persian Watermark Numeral Behind 3D Model -->
+        <div id="watermark-numeral" data-num="۱"
+             class="map3d-hollow-numeral absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-[56%] text-[110px] sm:text-[155px] leading-none z-10 select-none">
+          ۱
+        </div>
+
+        <!-- TOP GLASS HUD OVERLAY -->
+        <div class="relative z-20 w-full flex items-start justify-between gap-2 pointer-events-none">
+          <!-- Top-Right: Chapter Badge, Title, Mastery % & Goftars Drawer -->
+          <div class="flex flex-col items-start text-right pointer-events-auto max-w-[68%]">
+            <div class="flex items-center gap-1.5 flex-wrap mb-1">
+              <span id="hud-chap-counter" class="map3d-glass-pill px-2.5 py-0.5 rounded-full text-[11px] font-black text-indigo-300">
+                فصل ۱ از ۹
+              </span>
+              <span id="hud-chap-mastery" class="map3d-glass-pill px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-black text-emerald-300 border-emerald-400/35">
+                تسلط: ۰٪
+              </span>
+            </div>
+
+            <h2 id="hud-chap-title" class="text-lg sm:text-2xl font-black text-white tracking-tight drop-shadow-[0_3px_12px_rgba(0,0,0,0.8)] leading-snug">
+              تنظیم عصبی
+            </h2>
+
+            <!-- Expandable Button: 'لمس کنید: گفتارها' -->
+            <button id="btn-toggle-goftars" type="button"
+                    class="map3d-glass-pill mt-2 px-3 py-1.5 rounded-full text-[11px] font-extrabold text-slate-100 hover:bg-white/15 active:scale-95 transition flex items-center gap-1.5">
+              <span>لمس کنید: گفتارها</span>
+              <svg id="btn-goftars-arrow" class="w-3.5 h-3.5 transition-transform duration-300" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+              </svg>
+            </button>
+
+            <!-- Expandable Drawer Listing Goftars of Active Chapter -->
+            <div id="top-goftars-drawer" class="map3d-goftar-drawer map3d-drawer-closed w-60 sm:w-72 mt-2 map3d-glass-dock rounded-2xl p-2.5">
+              <div class="flex items-center justify-between mb-1.5 px-1">
+                <span id="drawer-title" class="text-[11px] font-black text-indigo-300">گفتارهای فصل ۱</span>
+                <span class="text-[10px] text-slate-400">ورود یا تیک</span>
+              </div>
+              <div id="drawer-lessons-container" class="space-y-1.5"></div>
+              <button id="btn-drawer-open-modal" type="button"
+                      class="mt-2 w-full py-1.5 rounded-xl bg-gradient-to-l from-indigo-500 to-cyan-500 text-white text-[11px] font-black shadow-md active:scale-95 transition">
+                درسنامه، آزمونک و باس‌فایت ⚡
+              </button>
+            </div>
+          </div>
+
+          <!-- Top-Left: Interactive 3D Treasure Chest Button -->
+          <div class="flex flex-col items-end gap-2 pointer-events-auto shrink-0">
+            <button id="btn-treasure-chest" type="button" aria-label="صندوق جایزه نقشه"
+                    class="map3d-chest-animate relative w-11 h-11 sm:w-13 sm:h-13 rounded-2xl map3d-glass-pill p-1.5 flex items-center justify-center border-amber-400/45 hover:border-amber-300 active:scale-90 transition">
+              <span id="chest-exclamation" class="absolute -top-1.5 -right-1.5 z-10 w-4 h-4 rounded-full bg-rose-500 text-white text-[10px] font-black flex items-center justify-center shadow-lg shadow-rose-500/80 animate-ping"></span>
+              <span id="chest-exclamation-solid" class="absolute -top-1.5 -right-1.5 z-10 w-4 h-4 rounded-full bg-rose-500 text-white text-[10px] font-black flex items-center justify-center shadow-md">!</span>
+              <svg class="w-8 h-8 drop-shadow-[0_6px_10px_rgba(0,0,0,0.8)]" viewBox="0 0 64 64" fill="none">
+                <defs>
+                  <linearGradient id="cWood" x1="8" y1="16" x2="56" y2="54" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#d97706"/><stop offset="50%" stop-color="#92400e"/><stop offset="100%" stop-color="#451a03"/>
+                  </linearGradient>
+                  <linearGradient id="cGold" x1="10" y1="14" x2="54" y2="54" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#fef08a"/><stop offset="50%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#b45309"/>
+                  </linearGradient>
+                </defs>
+                <rect x="10" y="28" width="44" height="24" rx="5" fill="url(#cWood)" stroke="url(#cGold)" stroke-width="2.5"/>
+                <path d="M10 27C10 17 54 17 54 27H10Z" fill="url(#cWood)" stroke="url(#cGold)" stroke-width="2.5"/>
+                <rect x="17" y="19" width="4.5" height="33" fill="url(#cGold)"/>
+                <rect x="42.5" y="19" width="4.5" height="33" fill="url(#cGold)"/>
+                <rect x="27" y="24" width="10" height="11" rx="2.5" fill="url(#cGold)"/>
+                <circle cx="32" cy="29.5" r="1.6" fill="#064e3b"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- MIDDLE GLASS ORBITAL ARROWS -->
+        <div class="relative z-20 w-full flex items-center justify-between pointer-events-none my-auto">
+          <button id="btn-prev-chapter" type="button" aria-label="فصل قبلی"
+                  class="pointer-events-auto map3d-glass-pill w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center text-white/90 hover:text-white hover:scale-110 active:scale-90 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+            </svg>
+          </button>
+          <button id="btn-next-chapter" type="button" aria-label="فصل بعدی"
+                  class="pointer-events-auto map3d-glass-pill w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center text-white/90 hover:text-white hover:scale-110 active:scale-90 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- BOTTOM FLOATING GLASS DOCK -->
+        <div class="relative z-20 w-full map3d-glass-dock rounded-[22px] p-3">
+          <!-- Upper Row: 'گفتار بعدی' Shortcut -->
+          <button id="btn-next-goftar-row" type="button"
+                  class="w-full flex items-center justify-between gap-2.5 text-right group hover:bg-white/5 p-1 rounded-xl transition active:scale-[0.99]">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div id="dock-next-badge"
+                   class="w-9 h-9 rounded-full flex items-center justify-center text-xs font-black shrink-0 border border-indigo-400/50 bg-indigo-500/20 text-indigo-200">
+                ۱
+              </div>
+              <div class="min-w-0 flex-1">
+                <div id="dock-next-tag" class="text-[10px] font-bold text-slate-400">گفتار بعدی</div>
+                <div id="dock-next-title" class="text-xs font-black text-white truncate group-hover:text-emerald-300 transition">
+                  گفتار ۱: یاخته‌های بافت عصبی
+                </div>
+              </div>
+            </div>
+            <span class="text-slate-400 group-hover:text-white group-hover:-translate-x-1 transition font-black text-sm pl-1">&lt;</span>
+          </button>
+
+          <div class="h-px w-full bg-gradient-to-r from-transparent via-white/15 to-transparent my-2"></div>
+
+          <!-- Lower Row: 'ادامه فصل ←' CTA & 9-Dot Pagination -->
+          <div class="flex items-center justify-between gap-2">
+            <button id="btn-continue-chapter" type="button"
+                    class="h-9 pr-1.5 pl-3.5 rounded-full bg-gradient-to-l from-indigo-500 via-blue-500 to-cyan-400 hover:brightness-110 active:scale-95 transition flex items-center gap-1.5 shadow-lg shadow-indigo-500/30 shrink-0">
+              <span class="w-6 h-6 rounded-full bg-white/25 flex items-center justify-center text-white font-black text-xs">←</span>
+              <span class="text-xs font-black text-white">ادامه فصل</span>
+            </button>
+            <div id="dock-pagination-dots" class="flex items-center justify-center gap-1.5 flex-wrap"></div>
+          </div>
+        </div>
+      </div>
+      <!-- Hidden compatibility container so 3D card enhancer scripts never fail -->
+      <div id="chapters-path-container" class="hidden"></div>
     </section>
 
     <!-- TAB 2: ARENA MODE & LIVE CHAT -->
@@ -1197,7 +1394,7 @@
       <div id="prof-version-bar" class="glass-card rounded-2xl px-4 py-3 border border-emerald-500/25 flex flex-wrap items-center justify-between gap-2 text-[11px] font-bold text-slate-500 dark:text-slate-400">
         <div class="flex items-center gap-2">
           <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-          <span id="prof-version-text" class="font-black text-emerald-500 dark:text-emerald-400">نسخه v.2.5.0 3D • متصل به فضای ابری</span>
+          <span id="prof-version-text" class="font-black text-emerald-500 dark:text-emerald-400">نسخه v.2.6.0 3D • دول ۴ به ۴ + باس‌فایت ۱۰ مرحله‌ای</span>
         </div>
         <span id="prof-user-id-badge" dir="ltr" class="text-[10px] font-mono opacity-80">ID: guest</span>
       </div>
@@ -1412,6 +1609,30 @@
             </div>
           </div>
 
+          <!-- 10-STAGE BOSS FIGHT SETTINGS (VISIBLE WHEN BOSS_FIGHT POOL IS SELECTED) -->
+          <div id="adm-boss-stages-config-card" class="hidden p-3.5 sm:p-4 rounded-2xl bg-gradient-to-l from-rose-950/60 via-slate-900/90 to-amber-950/40 border border-rose-500/35 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h4 class="text-xs sm:text-sm font-black text-rose-300">⚙️ تنظیمات ۱۰ مرحله باس‌فایت (تعداد سوال، جان و پاداش)</h4>
+                <p class="text-[10px] sm:text-[11px] text-slate-400 mt-0.5">تعداد سوالات و پاداش XP و 🧬 هر مرحله از باس‌فایت را برای کل دانش‌آموزان تنظیم کنید.</p>
+              </div>
+              <button type="button" onclick="toggleAdminBossStagesDrawer()" id="adm-boss-stages-toggle-btn" class="px-3 py-1.5 rounded-xl bg-rose-600/25 hover:bg-rose-600/40 border border-rose-500/40 text-rose-200 text-[11px] font-black transition">
+                پنهان کردن جدول ▴
+              </button>
+            </div>
+            <div id="adm-boss-stages-drawer" class="space-y-3">
+              <div id="adm-boss-stages-list" class="space-y-2 max-h-96 overflow-y-auto custom-scrollbar pr-0.5"></div>
+              <div class="flex flex-wrap gap-2 pt-1">
+                <button type="button" onclick="saveAdminBossStagesConfig()" class="flex-1 py-2.5 px-3 rounded-xl bg-gradient-to-l from-rose-600 to-amber-600 hover:opacity-95 text-white text-xs font-black shadow transition">
+                  💾 ذخیره تنظیمات ۱۰ مرحله و همگام‌سازی ابری
+                </button>
+                <button type="button" onclick="resetAdminBossStagesConfig()" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-black border border-slate-600 transition">
+                  🔄 پیش‌فرض
+                </button>
+              </div>
+            </div>
+          </div>
+
           <div>
             <label class="block text-[11px] font-black text-slate-300 mb-1">صورت سوال تستی:</label>
             <textarea id="adm-q-text" rows="3" placeholder="متن سوال زیست‌شناسی یازدهم را وارد یا ویرایش کنید..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs font-bold focus:outline-none focus:border-indigo-500"></textarea>
@@ -1623,6 +1844,49 @@
     }
 
     const ADMIN_CONTENT_SCHEMA_VERSION = 2;
+    const BOSS_STAGES_PER_CHAPTER = 10;
+
+    const DEFAULT_BOSS_STAGES_CONFIG = {
+      1:  { title: "دیده‌بان اول", subtitle: "آشنایی و مفاهیم پایه", icon: "🛡️", qCount: 3, hearts: 2, xp: 30, coins: 8, replayXp: 10, replayCoins: 3 },
+      2:  { title: "نگهبان مفاهیم", subtitle: "تسلط بر متن کتاب درسی", icon: "⚔️", qCount: 3, hearts: 2, xp: 35, coins: 9, replayXp: 12, replayCoins: 3 },
+      3:  { title: "شکارچی نکات", subtitle: "بررسی نکات کلیدی گفتارها", icon: "🏹", qCount: 3, hearts: 2, xp: 40, coins: 10, replayXp: 14, replayCoins: 4 },
+      4:  { title: "آزمایشگاه ترکیبی I", subtitle: "چالش ارتباط بین مفاهیم", icon: "🧪", qCount: 4, hearts: 3, xp: 50, coins: 12, replayXp: 16, replayCoins: 4 },
+      5:  { title: "فرمانده میانی فصل", subtitle: "نبرد نیمه‌نهایی فصل", icon: "🔥", qCount: 4, hearts: 3, xp: 60, coins: 15, replayXp: 18, replayCoins: 5 },
+      6:  { title: "آزمایشگاه ترکیبی II", subtitle: "تحلیل شکل‌ها و فرآیندها", icon: "🔬", qCount: 4, hearts: 3, xp: 70, coins: 17, replayXp: 20, replayCoins: 6 },
+      7:  { title: "تله‌گذار کنکور", subtitle: "عبور از دام‌های تستی", icon: "⚠️", qCount: 5, hearts: 3, xp: 80, coins: 20, replayXp: 22, replayCoins: 6 },
+      8:  { title: "محافظ ارشد دژ", subtitle: "سوالات سطح بالای کنکور", icon: "🐉", qCount: 5, hearts: 3, xp: 95, coins: 24, replayXp: 25, replayCoins: 7 },
+      9:  { title: "نبرد ماقبل فینال", subtitle: "آخرین سد پیش از باس اصلی", icon: "⚡", qCount: 5, hearts: 3, xp: 110, coins: 28, replayXp: 28, replayCoins: 8 },
+      10: { title: "", subtitle: "", icon: "👑", qCount: 6, hearts: 3, xp: 150, coins: 40, replayXp: 40, replayCoins: 12, isFinalBoss: true }
+    };
+
+    let BOSS_STAGES_CUSTOM_CONFIG = {};
+
+    function normalizeBossStagesConfig(rawCfg) {
+      const out = {};
+      const src = (rawCfg && typeof rawCfg === "object") ? rawCfg : {};
+      for (let s = 1; s <= BOSS_STAGES_PER_CHAPTER; s++) {
+        const def = DEFAULT_BOSS_STAGES_CONFIG[s];
+        const item = (src[s] || src[String(s)] || {});
+        const clampInt = (val, fallback, min, max) => {
+          const n = Number(val);
+          if (!Number.isFinite(n)) return fallback;
+          return Math.max(min, Math.min(max, Math.round(n)));
+        };
+        out[s] = {
+          title: typeof item.title === "string" ? item.title.trim() : def.title,
+          subtitle: typeof item.subtitle === "string" && item.subtitle.trim() ? item.subtitle.trim() : def.subtitle,
+          icon: typeof item.icon === "string" && item.icon.trim() ? item.icon.trim() : def.icon,
+          qCount: clampInt(item.qCount, def.qCount, 1, 25),
+          hearts: clampInt(item.hearts, def.hearts, 1, 5),
+          xp: clampInt(item.xp, def.xp, 0, 5000),
+          coins: clampInt(item.coins, def.coins, 0, 1000),
+          replayXp: clampInt(item.replayXp, def.replayXp, 0, 2500),
+          replayCoins: clampInt(item.replayCoins, def.replayCoins, 0, 500),
+          isFinalBoss: s === 10
+        };
+      }
+      return out;
+    }
 
     function buildMergedAdminPayloadSnapshot() {
       const chaptersObj = {};
@@ -1646,6 +1910,7 @@
         duel: mergeQuestionsSafely([], ARENA_CUSTOM_POOLS.duel, []),
         survival: mergeQuestionsSafely([], ARENA_CUSTOM_POOLS.survival, []),
         konkoor: mergeQuestionsSafely([], ARENA_CUSTOM_POOLS.konkoor, []),
+        bossStagesConfig: normalizeBossStagesConfig(BOSS_STAGES_CUSTOM_CONFIG),
         chapters: chaptersObj
       };
     }
@@ -3993,6 +4258,10 @@
 
       const incomingSchema = Number(raw.schemaVersion) || 1;
 
+      if (raw.bossStagesConfig && typeof raw.bossStagesConfig === "object") {
+        BOSS_STAGES_CUSTOM_CONFIG = normalizeBossStagesConfig(raw.bossStagesConfig);
+      }
+
       if (Array.isArray(raw.duel)) {
         ARENA_CUSTOM_POOLS.duel = mergeQuestionsSafely([], ARENA_CUSTOM_POOLS.duel, raw.duel);
       }
@@ -4296,6 +4565,7 @@
       }
       const poolType = document.getElementById("adm-q-pool")?.value || "chapter_quiz";
       const chapWrap = document.getElementById("adm-q-chap-wrap");
+      const bossCfgCard = document.getElementById("adm-boss-stages-config-card");
       if (chapWrap) {
         if (poolType === "chapter_quiz" || poolType === "boss_fight") {
           chapWrap.classList.remove("hidden");
@@ -4303,7 +4573,98 @@
           chapWrap.classList.add("hidden");
         }
       }
+      if (bossCfgCard) {
+        if (poolType === "boss_fight") {
+          bossCfgCard.classList.remove("hidden");
+          renderAdminBossStagesConfigEditor();
+        } else {
+          bossCfgCard.classList.add("hidden");
+        }
+      }
       renderAdminQuestionsList();
+    }
+
+    let adminBossStagesDrawerOpen = true;
+    function toggleAdminBossStagesDrawer() {
+      adminBossStagesDrawerOpen = !adminBossStagesDrawerOpen;
+      const drawer = document.getElementById("adm-boss-stages-drawer");
+      const btn = document.getElementById("adm-boss-stages-toggle-btn");
+      if (drawer) drawer.classList.toggle("hidden", !adminBossStagesDrawerOpen);
+      if (btn) btn.textContent = adminBossStagesDrawerOpen ? "پنهان کردن جدول ▴" : "نمایش جدول ۱۰ مرحله ▾";
+    }
+
+    function renderAdminBossStagesConfigEditor() {
+      const listEl = document.getElementById("adm-boss-stages-list");
+      if (!listEl) return;
+      const normalized = normalizeBossStagesConfig(BOSS_STAGES_CUSTOM_CONFIG);
+      listEl.innerHTML = Array.from({ length: BOSS_STAGES_PER_CHAPTER }, (_, i) => i + 1).map(s => {
+        const cfg = normalized[s];
+        const isFinal = s === 10;
+        return `
+          <div class="p-3 rounded-xl bg-slate-950/85 border ${isFinal ? "border-amber-500/45" : "border-slate-800"} space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-black ${isFinal ? "text-amber-400" : "text-rose-400"}">${cfg.icon} مرحله ${s} ${isFinal ? "(باس نهایی فصل)" : ""}</span>
+              <input id="adm-bs-title-${s}" type="text" value="${String(cfg.title || "").replace(/"/g, "&quot;")}" placeholder="${isFinal ? "پیش‌فرض: باس نهایی فصل" : "عنوان مرحله"}" class="w-44 sm:w-56 px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-white text-[11px] font-bold" />
+            </div>
+            <div class="grid grid-cols-3 sm:grid-cols-6 gap-1.5 text-[10px]">
+              <div>
+                <label class="block text-slate-400 font-bold mb-0.5">📝 تعداد سوال</label>
+                <input id="adm-bs-qcount-${s}" type="number" min="1" max="25" value="${cfg.qCount}" class="w-full px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 text-emerald-300 font-black text-center" />
+              </div>
+              <div>
+                <label class="block text-slate-400 font-bold mb-0.5">❤️ تعداد جان</label>
+                <input id="adm-bs-hearts-${s}" type="number" min="1" max="5" value="${cfg.hearts}" class="w-full px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 text-rose-300 font-black text-center" />
+              </div>
+              <div>
+                <label class="block text-slate-400 font-bold mb-0.5">⭐ XP اول</label>
+                <input id="adm-bs-xp-${s}" type="number" min="0" max="5000" value="${cfg.xp}" class="w-full px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 text-indigo-300 font-black text-center" />
+              </div>
+              <div>
+                <label class="block text-slate-400 font-bold mb-0.5">🧬 سکه اول</label>
+                <input id="adm-bs-coins-${s}" type="number" min="0" max="1000" value="${cfg.coins}" class="w-full px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 text-amber-300 font-black text-center" />
+              </div>
+              <div>
+                <label class="block text-slate-400 font-bold mb-0.5">🔁 XP تکرار</label>
+                <input id="adm-bs-rxp-${s}" type="number" min="0" max="2500" value="${cfg.replayXp}" class="w-full px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 text-slate-300 font-black text-center" />
+              </div>
+              <div>
+                <label class="block text-slate-400 font-bold mb-0.5">🔁 سکه تکرار</label>
+                <input id="adm-bs-rcoins-${s}" type="number" min="0" max="500" value="${cfg.replayCoins}" class="w-full px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 text-slate-300 font-black text-center" />
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function saveAdminBossStagesConfig() {
+      const nextCfg = {};
+      for (let s = 1; s <= BOSS_STAGES_PER_CHAPTER; s++) {
+        const def = DEFAULT_BOSS_STAGES_CONFIG[s];
+        nextCfg[s] = {
+          ...def,
+          title: (document.getElementById(`adm-bs-title-${s}`)?.value || "").trim(),
+          qCount: Number(document.getElementById(`adm-bs-qcount-${s}`)?.value),
+          hearts: Number(document.getElementById(`adm-bs-hearts-${s}`)?.value),
+          xp: Number(document.getElementById(`adm-bs-xp-${s}`)?.value),
+          coins: Number(document.getElementById(`adm-bs-coins-${s}`)?.value),
+          replayXp: Number(document.getElementById(`adm-bs-rxp-${s}`)?.value),
+          replayCoins: Number(document.getElementById(`adm-bs-rcoins-${s}`)?.value)
+        };
+      }
+      BOSS_STAGES_CUSTOM_CONFIG = normalizeBossStagesConfig(nextCfg);
+      saveCustomAdminContent();
+      renderAdminBossStagesConfigEditor();
+      playSound("win");
+      showToast("✅ تعداد سوالات و پاداش هر ۱۰ مرحله ذخیره و همگام‌سازی شد!", "emerald");
+    }
+
+    function resetAdminBossStagesConfig() {
+      BOSS_STAGES_CUSTOM_CONFIG = normalizeBossStagesConfig({});
+      saveCustomAdminContent();
+      renderAdminBossStagesConfigEditor();
+      playSound("click");
+      showToast("🔄 تنظیمات ۱۰ مرحله به مقادیر پیش‌فرض بازگشت.", "amber");
     }
 
     function onAdminQuestionChapChange() {
@@ -4814,6 +5175,7 @@
       darkMode: true,
       completedGoftars: [],
       defeatedBosses: [],
+      defeatedBossStages: {},
       masteredFlashcards: [],
       rewardedFlashcards: [],
       chapterQuizScores: {},
@@ -4841,18 +5203,63 @@
       }
     };
 
-    const APP_VERSION = "v.2.5.0";
+    const APP_VERSION = "v.2.6.0";
 
     let state = loadState();
     let currentChapterId = 1;
     let currentGoftarIndex = 0;
     let currentLbPeriod = "daily";
 
+    function normalizeDefeatedBossStages(rawStages, legacyDefeatedBosses) {
+      const normalized = {};
+      const legacyArr = Array.isArray(legacyDefeatedBosses) ? legacyDefeatedBosses.map(Number) : [];
+      for (let id = 1; id <= 9; id++) {
+        const rawArr = rawStages && typeof rawStages === "object" ? (rawStages[id] || rawStages[String(id)]) : null;
+        if (Array.isArray(rawArr)) {
+          normalized[id] = Array.from(new Set(rawArr.map(Number).filter(n => n >= 1 && n <= BOSS_STAGES_PER_CHAPTER))).sort((a, b) => a - b);
+        } else if (legacyArr.includes(id)) {
+          normalized[id] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+        } else {
+          normalized[id] = [];
+        }
+      }
+      return normalized;
+    }
+
+    function getChapterDefeatedBossStages(chapId) {
+      if (!state.defeatedBossStages || typeof state.defeatedBossStages !== "object") {
+        state.defeatedBossStages = normalizeDefeatedBossStages({}, state.defeatedBosses);
+      }
+      if (!Array.isArray(state.defeatedBossStages[chapId])) {
+        state.defeatedBossStages[chapId] = Array.isArray(state.defeatedBosses) && state.defeatedBosses.includes(chapId)
+          ? [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+          : [];
+      }
+      return state.defeatedBossStages[chapId];
+    }
+
+    function getChapterMaxUnlockedBossStage(chapId) {
+      const cleared = getChapterDefeatedBossStages(chapId);
+      if (cleared.length === 0) return 1;
+      const highest = Math.max(...cleared);
+      return Math.min(BOSS_STAGES_PER_CHAPTER, highest + 1);
+    }
+
+    function getTotalDefeatedBossStagesCount() {
+      let total = 0;
+      CHAPTERS_DATA.forEach(ch => {
+        total += getChapterDefeatedBossStages(ch.id).length;
+      });
+      return total;
+    }
+
     function loadState() {
       try {
         const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
         if (saved && typeof saved === "object") {
           const merged = { ...DEFAULT_STATE, ...saved };
+          merged.defeatedBosses = Array.isArray(merged.defeatedBosses) ? Array.from(new Set(merged.defeatedBosses.map(Number))) : [];
+          merged.defeatedBossStages = normalizeDefeatedBossStages(merged.defeatedBossStages, merged.defeatedBosses);
           const prevMastered = Array.isArray(merged.masteredFlashcards) ? merged.masteredFlashcards : [];
           const prevRewarded = Array.isArray(merged.rewardedFlashcards) ? merged.rewardedFlashcards : [];
           merged.rewardedFlashcards = Array.from(new Set([...prevRewarded, ...prevMastered]));
@@ -4892,7 +5299,7 @@
           return merged;
         }
       } catch (e) {}
-      return { ...DEFAULT_STATE, powerups: { ...DEFAULT_STATE.powerups } };
+      return { ...DEFAULT_STATE, defeatedBossStages: normalizeDefeatedBossStages({}, []), powerups: { ...DEFAULT_STATE.powerups } };
     }
 
     function saveState() {
@@ -5045,6 +5452,12 @@
             const cloudXp = Number(data.xp) || 0;
             const mergedGoftars = Array.from(new Set([...(state.completedGoftars || []), ...(cloudJson.completedGoftars || [])]));
             const mergedBosses = Array.from(new Set([...(state.defeatedBosses || []), ...(cloudJson.defeatedBosses || [])]));
+            const localStages = normalizeDefeatedBossStages(state.defeatedBossStages, mergedBosses);
+            const cloudStages = normalizeDefeatedBossStages(cloudJson.defeatedBossStages, mergedBosses);
+            const mergedStages = {};
+            for (let id = 1; id <= 9; id++) {
+              mergedStages[id] = Array.from(new Set([...(localStages[id] || []), ...(cloudStages[id] || [])])).sort((a, b) => a - b);
+            }
             const mergedMastered = Array.from(new Set([...(state.masteredFlashcards || []), ...(cloudJson.masteredFlashcards || [])]));
             const mergedRewarded = Array.from(new Set([...(state.rewardedFlashcards || []), ...(cloudJson.rewardedFlashcards || []), ...mergedMastered]));
             const mergedAvatars = Array.from(new Set([...(state.unlockedAvatars || ["dna"]), ...(cloudJson.unlockedAvatars || [])]));
@@ -5052,7 +5465,10 @@
             const mergedTitles = Array.from(new Set([...(state.unlockedTitles || ["title_novice"]), ...(cloudJson.unlockedTitles || [])]));
             const mergedThemes = Array.from(new Set([...(state.unlockedThemes || ["default", "theme_light_default"]), ...(cloudJson.unlockedThemes || [])]));
 
-            if (cloudXp > state.xp || mergedGoftars.length > (state.completedGoftars || []).length || mergedBosses.length > (state.defeatedBosses || []).length) {
+            const localStagesCount = getTotalDefeatedBossStagesCount();
+            const mergedStagesCount = Object.values(mergedStages).reduce((s, arr) => s + arr.length, 0);
+
+            if (cloudXp > state.xp || mergedGoftars.length > (state.completedGoftars || []).length || mergedBosses.length > (state.defeatedBosses || []).length || mergedStagesCount > localStagesCount) {
               state = {
                 ...DEFAULT_STATE,
                 ...cloudJson,
@@ -5067,6 +5483,7 @@
                 streak: Math.max(state.streak, Number(data.streak) || 1),
                 completedGoftars: mergedGoftars,
                 defeatedBosses: mergedBosses,
+                defeatedBossStages: mergedStages,
                 masteredFlashcards: mergedMastered,
                 rewardedFlashcards: mergedRewarded,
                 unlockedAvatars: mergedAvatars,
@@ -5816,54 +6233,545 @@
       `).join("") + (matches.length > 12 ? `<div class="text-center text-[10px] text-slate-400 pt-1">نمایش ۱۲ نتیجه اول از ${matches.length} مورد</div>` : "");
     }
 
+    // =====================================================================
+    // 3D WEBGL CHAPTER MAP ENGINE (CONNECTED TO MAIN APP STATE)
+    // =====================================================================
+    const MAP3D_THEMES = [
+      { id: 1, numFa: "۱", glowCss: "rgba(99, 102, 241, 0.38)", accentHex: 0x6366f1, dotColor: "#818cf8" },
+      { id: 2, numFa: "۲", glowCss: "rgba(34, 211, 238, 0.36)", accentHex: 0x22d3ee, dotColor: "#22d3ee" },
+      { id: 3, numFa: "۳", glowCss: "rgba(245, 158, 11, 0.36)", accentHex: 0xf59e0b, dotColor: "#fbbf24" },
+      { id: 4, numFa: "۴", glowCss: "rgba(192, 132, 252, 0.38)", accentHex: 0xc084fc, dotColor: "#c084fc" },
+      { id: 5, numFa: "۵", glowCss: "rgba(244, 63, 94, 0.38)", accentHex: 0xf43f5e, dotColor: "#fb7185" },
+      { id: 6, numFa: "۶", glowCss: "rgba(16, 185, 129, 0.36)", accentHex: 0x10b981, dotColor: "#34d399" },
+      { id: 7, numFa: "۷", glowCss: "rgba(168, 85, 247, 0.38)", accentHex: 0xa855f7, dotColor: "#a78bfa" },
+      { id: 8, numFa: "۸", glowCss: "rgba(244, 114, 182, 0.38)", accentHex: 0xf472b6, dotColor: "#f472b6" },
+      { id: 9, numFa: "۹", glowCss: "rgba(52, 211, 153, 0.38)", accentHex: 0x34d399, dotColor: "#10b981" }
+    ];
+
+    let map3dActiveIdx = 0;
+    let map3dDrawerOpen = false;
+    let map3dInitialized = false;
+    let map3dWebglOk = false;
+    let map3dScene, map3dCamera, map3dRenderer, map3dSpotLight, map3dStarField, map3dPedestalDisc, map3dPedestalRing;
+    let map3dMeshes = [];
+    let map3dCurrentAngle = 0;
+    let map3dTargetAngle = 0;
+    let map3dPointerX = 0;
+    let map3dPointerY = 0;
+    const map3dBurstParticles = [];
+
+    function toFaDigits3D(num) {
+      return String(num).replace(/\d/g, d => "۰۱۲۳۴۵۶۷۸۹"[d]);
+    }
+
+    function makeBioProcTex(mode) {
+      const c = document.createElement("canvas");
+      c.width = 256; c.height = 256;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#808080";
+      ctx.fillRect(0, 0, 256, 256);
+      if (mode === "brain") {
+        for (let i = 0; i < 46; i++) {
+          ctx.beginPath();
+          let x = (i * 37) % 256, y = (i * 53) % 256;
+          ctx.moveTo(x, y);
+          for (let s = 0; s < 5; s++) {
+            x += Math.sin(i + s) * 26; y += Math.cos(i * 1.3 + s) * 26;
+            ctx.quadraticCurveTo(x + 12, y - 12, x, y);
+          }
+          ctx.strokeStyle = i % 2 === 0 ? "#ededed" : "#222222";
+          ctx.lineWidth = 7; ctx.lineCap = "round"; ctx.stroke();
+        }
+      } else if (mode === "muscle") {
+        for (let y = 0; y < 256; y += 4) {
+          ctx.fillStyle = y % 8 === 0 ? "#dcdcdc" : "#3a3a3a";
+          ctx.fillRect(0, y, 256, 2);
+        }
+      } else if (mode === "iris") {
+        ctx.fillStyle = "#064e3b"; ctx.fillRect(0, 0, 256, 256);
+        for (let i = 0; i < 180; i++) {
+          const a = (Math.PI * 2 * i) / 180;
+          ctx.beginPath();
+          ctx.moveTo(128 + Math.cos(a) * 34, 128 + Math.sin(a) * 34);
+          ctx.lineTo(128 + Math.cos(a + 0.05) * 124, 128 + Math.sin(a + 0.05) * 124);
+          ctx.strokeStyle = i % 3 === 0 ? "#34d399" : i % 3 === 1 ? "#0284c7" : "#f59e0b";
+          ctx.lineWidth = 2.2; ctx.stroke();
+        }
+        ctx.fillStyle = "#020617"; ctx.beginPath(); ctx.arc(128, 128, 36, 0, Math.PI * 2); ctx.fill();
+      } else if (mode === "sclera") {
+        ctx.fillStyle = "#f8fafc"; ctx.fillRect(0, 0, 256, 256);
+        ctx.strokeStyle = "rgba(220, 38, 38, 0.36)"; ctx.lineWidth = 1.2;
+        for (let i = 0; i < 24; i++) {
+          let x = Math.random() * 256, y = Math.random() * 256;
+          ctx.beginPath(); ctx.moveTo(x, y);
+          for (let s = 0; s < 5; s++) { x += (Math.random() - 0.5) * 32; y += (Math.random() - 0.5) * 32; ctx.lineTo(x, y); }
+          ctx.stroke();
+        }
+      } else {
+        for (let i = 0; i < 320; i++) {
+          ctx.fillStyle = i % 2 === 0 ? "rgba(255,255,255,0.24)" : "rgba(0,0,0,0.26)";
+          ctx.beginPath(); ctx.arc(Math.random() * 256, Math.random() * 256, 2 + Math.random() * 6, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping; tex.wrapT = THREE.RepeatWrapping;
+      return tex;
+    }
+
+    function triggerMap3DBurst(origin) {
+      if (!map3dWebglOk || !map3dScene) return;
+      const geo = new THREE.SphereGeometry(0.065, 8, 8);
+      const palette = [0xfbbf24, 0x34d399, 0x818cf8, 0x38bdf8, 0xf472b6];
+      for (let i = 0; i < 38; i++) {
+        const p = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: palette[i % palette.length], transparent: true, opacity: 1 }));
+        p.position.copy(origin || new THREE.Vector3(-1.2, 1.2, 2.4));
+        const th = Math.random() * Math.PI * 2, ph = Math.random() * Math.PI, sp = 0.04 + Math.random() * 0.08;
+        p.userData = { vx: Math.sin(ph) * Math.cos(th) * sp, vy: Math.abs(Math.cos(ph)) * sp + 0.03, vz: Math.sin(ph) * Math.sin(th) * sp, life: 1 };
+        map3dScene.add(p);
+        map3dBurstParticles.push(p);
+      }
+    }
+
+    function bootMap3DStage() {
+      if (map3dInitialized) return;
+      map3dInitialized = true;
+      const stageEl = document.getElementById("biosolo-3d-map-stage");
+      const canvasEl = document.getElementById("biosolo-webgl-canvas");
+      const fallbackEl = document.getElementById("webgl-fallback-layer");
+      if (!stageEl || !canvasEl) return;
+
+      if (typeof THREE !== "undefined") {
+        try {
+          map3dRenderer = new THREE.WebGLRenderer({ canvas: canvasEl, alpha: true, antialias: true, powerPreference: "high-performance" });
+          if (map3dRenderer && map3dRenderer.getContext()) {
+            map3dWebglOk = true;
+            map3dRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+            map3dRenderer.setSize(stageEl.clientWidth || 360, stageEl.clientHeight || 460);
+            map3dRenderer.toneMapping = THREE.ACESFilmicToneMapping;
+            map3dRenderer.toneMappingExposure = 1.25;
+
+            map3dScene = new THREE.Scene();
+            map3dScene.fog = new THREE.FogExp2(0x050811, 0.065);
+            map3dCamera = new THREE.PerspectiveCamera(42, (stageEl.clientWidth || 360) / (stageEl.clientHeight || 460), 0.1, 100);
+            map3dCamera.position.set(0, 0.25, 7.2);
+            map3dCamera.lookAt(0, 0, 0);
+
+            map3dScene.add(new THREE.AmbientLight(0xdbeafe, 0.72));
+            const keyLight = new THREE.DirectionalLight(0xffffff, 1.35); keyLight.position.set(3.5, 5.2, 5.5); map3dScene.add(keyLight);
+            const rimLight = new THREE.DirectionalLight(0x818cf8, 0.95); rimLight.position.set(-4.5, 2.5, -3.5); map3dScene.add(rimLight);
+            map3dSpotLight = new THREE.PointLight(0x6366f1, 2.4, 11); map3dSpotLight.position.set(0, 1.5, 3.6); map3dScene.add(map3dSpotLight);
+
+            const TEX_BRAIN = makeBioProcTex("brain"), TEX_MUSCLE = makeBioProcTex("muscle"),
+                  TEX_IRIS = makeBioProcTex("iris"), TEX_SCLERA = makeBioProcTex("sclera"), TEX_ORGANIC = makeBioProcTex("organic");
+
+            const starPos = new Float32Array(220 * 3);
+            for (let i = 0; i < 220; i++) {
+              starPos[i * 3] = (Math.random() - 0.5) * 24;
+              starPos[i * 3 + 1] = (Math.random() - 0.5) * 16;
+              starPos[i * 3 + 2] = -3 - Math.random() * 14;
+            }
+            const starGeo = new THREE.BufferGeometry();
+            starGeo.setAttribute("position", new THREE.BufferAttribute(starPos, 3));
+            map3dStarField = new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xe0e7ff, size: 0.065, transparent: true, opacity: 0.7 }));
+            map3dScene.add(map3dStarField);
+
+            const pedCanvas = document.createElement("canvas"); pedCanvas.width = 256; pedCanvas.height = 256;
+            const pCtx = pedCanvas.getContext("2d");
+            const pGrad = pCtx.createRadialGradient(128, 128, 6, 128, 128, 124);
+            pGrad.addColorStop(0, "rgba(129, 140, 248, 0.45)"); pGrad.addColorStop(0.5, "rgba(56, 189, 248, 0.16)"); pGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
+            pCtx.fillStyle = pGrad; pCtx.fillRect(0, 0, 256, 256);
+
+            map3dPedestalDisc = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 2.4), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(pedCanvas), transparent: true, depthWrite: false }));
+            map3dPedestalDisc.rotation.x = -Math.PI / 2; map3dPedestalDisc.position.set(0, -1.15, 2.35); map3dScene.add(map3dPedestalDisc);
+
+            map3dPedestalRing = new THREE.Mesh(new THREE.RingGeometry(0.75, 0.81, 64), new THREE.MeshBasicMaterial({ color: 0x818cf8, transparent: true, opacity: 0.35, side: THREE.DoubleSide, depthWrite: false }));
+            map3dPedestalRing.rotation.x = -Math.PI / 2; map3dPedestalRing.position.set(0, -1.14, 2.35); map3dScene.add(map3dPedestalRing);
+
+            function buildModel(chapId) {
+              const root = new THREE.Group();
+              if (chapId === 1) {
+                const bg = new THREE.Group(); bg.rotation.y = -0.38;
+                const mat = new THREE.MeshPhysicalMaterial({ color: 0xe8a598, roughness: 0.36, clearcoat: 0.48, bumpMap: TEX_BRAIN, bumpScale: 0.095 });
+                [-0.36, 0.36].forEach((xOff, idx) => {
+                  const geo = new THREE.SphereGeometry(0.68, 36, 30); const pos = geo.attributes.position;
+                  for (let i = 0; i < pos.count; i++) {
+                    const vx = pos.getX(i), vy = pos.getY(i), vz = pos.getZ(i);
+                    const f = Math.sin(vx * 12 + idx) * Math.cos(vy * 12) * Math.sin(vz * 12) * 0.036;
+                    pos.setXYZ(i, vx + f, vy + f, vz + f);
+                  }
+                  geo.computeVertexNormals();
+                  const h = new THREE.Mesh(geo, mat); h.scale.set(0.76, 0.72, 1.15); h.position.set(xOff, 0.16, 0.04); bg.add(h);
+                });
+                const cereb = new THREE.Mesh(new THREE.SphereGeometry(0.38, 24, 20), new THREE.MeshPhysicalMaterial({ color: 0xc97365, roughness: 0.44, bumpMap: TEX_MUSCLE, bumpScale: 0.055 }));
+                cereb.scale.set(1.18, 0.68, 0.82); cereb.position.set(0, -0.34, -0.44); bg.add(cereb);
+                const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.08, 0.42, 18), new THREE.MeshStandardMaterial({ color: 0xdba094, roughness: 0.45 }));
+                stem.position.set(0, -0.46, -0.18); stem.rotation.x = -0.32; bg.add(stem);
+                root.add(bg);
+              } else if (chapId === 2) {
+                const sclera = new THREE.Mesh(new THREE.SphereGeometry(1.06, 40, 40), new THREE.MeshPhysicalMaterial({ map: TEX_SCLERA, roughness: 0.22, clearcoat: 0.85 }));
+                sclera.rotation.x = Math.PI / 2; root.add(sclera);
+                const irisGeo = new THREE.CylinderGeometry(0.47, 0.49, 0.03, 44); irisGeo.rotateX(Math.PI / 2);
+                const iris = new THREE.Mesh(irisGeo, new THREE.MeshStandardMaterial({ map: TEX_IRIS, roughness: 0.32 })); iris.position.set(0, 0, 1.015); root.add(iris);
+                const pupilGeo = new THREE.CylinderGeometry(0.18, 0.18, 0.015, 32); pupilGeo.rotateX(Math.PI / 2);
+                const pupil = new THREE.Mesh(pupilGeo, new THREE.MeshPhysicalMaterial({ color: 0x020617, roughness: 0.08, clearcoat: 1 })); pupil.position.set(0, 0, 1.032); root.add(pupil);
+                const corneaGeo = new THREE.SphereGeometry(0.52, 32, 20, 0, Math.PI * 2, 0, Math.PI * 0.46); corneaGeo.rotateX(Math.PI / 2);
+                const cornea = new THREE.Mesh(corneaGeo, new THREE.MeshPhysicalMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.26, roughness: 0.04, clearcoat: 1, depthWrite: false }));
+                cornea.position.set(0, 0, 0.74); root.add(cornea);
+              } else if (chapId === 3) {
+                const g = new THREE.Group(); g.rotation.z = 0.52;
+                const boneMat = new THREE.MeshPhysicalMaterial({ color: 0xfef3c7, roughness: 0.36, bumpMap: TEX_ORGANIC, bumpScale: 0.025 });
+                const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.16, 1.85, 18), boneMat); shaft.position.x = -0.2; g.add(shaft);
+                [[-0.36, 0.96], [-0.04, 0.92], [-0.34, -0.95], [-0.06, -0.95]].forEach(([bx, by]) => {
+                  const c = new THREE.Mesh(new THREE.SphereGeometry(0.22, 16, 16), boneMat); c.position.set(bx, by, 0); g.add(c);
+                });
+                const belly = new THREE.Mesh(new THREE.SphereGeometry(0.38, 24, 24), new THREE.MeshPhysicalMaterial({ color: 0xe11d48, roughness: 0.28, clearcoat: 0.72, bumpMap: TEX_MUSCLE, bumpScale: 0.065 }));
+                belly.scale.set(0.75, 1.75, 0.75); belly.position.set(0.24, 0, 0.08); g.add(belly);
+                root.add(g);
+              } else if (chapId === 4) {
+                const cartMat = new THREE.MeshPhysicalMaterial({ color: 0xe2e8f0, roughness: 0.28, clearcoat: 0.65 });
+                for (let i = -3; i <= 3; i++) {
+                  const r = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.075, 14, 28), cartMat); r.rotation.x = Math.PI / 2; r.position.y = i * 0.25; root.add(r);
+                }
+                const gMat = new THREE.MeshPhysicalMaterial({ color: 0xea580c, roughness: 0.32, clearcoat: 0.65, bumpMap: TEX_ORGANIC, bumpScale: 0.055 });
+                [-0.48, 0.48].forEach((lx) => {
+                  const l = new THREE.Mesh(new THREE.SphereGeometry(0.45, 24, 24), gMat); l.scale.set(0.78, 1.38, 0.72); l.position.set(lx, 0, 0.22); l.rotation.z = lx < 0 ? 0.22 : -0.22; root.add(l);
+                });
+              } else if (chapId === 5) {
+                const wbcGeo = new THREE.IcosahedronGeometry(0.82, 3); const pos = wbcGeo.attributes.position;
+                for (let i = 0; i < pos.count; i++) {
+                  const vx = pos.getX(i), vy = pos.getY(i), vz = pos.getZ(i), r = 1 + Math.sin(vx * 7) * Math.cos(vy * 7) * Math.sin(vz * 7) * 0.14;
+                  pos.setXYZ(i, vx * r, vy * r, vz * r);
+                }
+                wbcGeo.computeVertexNormals();
+                root.add(new THREE.Mesh(wbcGeo, new THREE.MeshPhysicalMaterial({ color: 0x7dd3fc, roughness: 0.3, clearcoat: 0.6, bumpMap: TEX_ORGANIC, bumpScale: 0.05 })));
+                const igMat = new THREE.MeshPhysicalMaterial({ color: 0xfbbf24, roughness: 0.2, clearcoat: 0.85 });
+                [[0.85, 0.55, 0.35, -0.45], [-0.85, -0.5, 0.4, 0.65]].forEach(([ax, ay, az, rot]) => {
+                  const ig = new THREE.Group();
+                  const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.42, 10), igMat); stem.position.y = -0.18; ig.add(stem);
+                  [-1, 1].forEach((d) => { const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.38, 10), igMat); arm.position.set(d * 0.15, 0.14, 0); arm.rotation.z = -d * 0.68; ig.add(arm); });
+                  ig.position.set(ax, ay, az); ig.rotation.z = rot; root.add(ig);
+                });
+              } else if (chapId === 6) {
+                const cMat = new THREE.MeshPhysicalMaterial({ color: 0xc026d3, roughness: 0.35, clearcoat: 0.5, bumpMap: TEX_ORGANIC, bumpScale: 0.06 });
+                [-1, 1].forEach((d) => {
+                  const pts = []; for (let t = -1; t <= 1; t += 0.1) pts.push(new THREE.Vector3(d * (0.14 + Math.pow(Math.abs(t), 1.3) * 0.46), t * 1.05, 0));
+                  root.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 24, 0.16, 14, false), cMat));
+                });
+                root.add(new THREE.Mesh(new THREE.SphereGeometry(0.21, 18, 18), new THREE.MeshPhysicalMaterial({ color: 0x22d3ee, emissive: 0x06b6d4, emissiveIntensity: 0.75 })));
+              } else if (chapId === 7) {
+                root.add(new THREE.Mesh(new THREE.SphereGeometry(1.04, 32, 32), new THREE.MeshPhysicalMaterial({ color: 0xf472b6, transparent: true, opacity: 0.28, roughness: 0.08, clearcoat: 1, depthWrite: false })));
+                const icmMat = new THREE.MeshPhysicalMaterial({ color: 0xfb923c, roughness: 0.28, clearcoat: 0.7 });
+                [[-0.36, 0.36, 0.18], [-0.14, 0.44, 0.22], [-0.46, 0.14, 0.14], [-0.24, 0.2, 0.34]].forEach(([x, y, z]) => {
+                  const c = new THREE.Mesh(new THREE.SphereGeometry(0.2, 16, 16), icmMat); c.position.set(x, y, z); root.add(c);
+                });
+                const tMat = new THREE.MeshPhysicalMaterial({ color: 0xe879f9, roughness: 0.3 });
+                for (let i = 0; i < 16; i++) {
+                  const a = (Math.PI * 2 * i) / 16, c = new THREE.Mesh(new THREE.SphereGeometry(0.14, 12, 12), tMat);
+                  c.position.set(Math.cos(a) * 0.82, Math.sin(a) * 0.82, i % 2 === 0 ? 0.16 : -0.16); root.add(c);
+                }
+              } else if (chapId === 8) {
+                const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.08, 1.15, 14), new THREE.MeshStandardMaterial({ color: 0x16a34a })); stem.position.y = -0.68; root.add(stem);
+                const fh = new THREE.Group(); fh.position.y = 0.22; fh.rotation.x = 0.38;
+                const pMat = new THREE.MeshPhysicalMaterial({ color: 0xf43f5e, roughness: 0.36, clearcoat: 0.45 });
+                for (let i = 0; i < 6; i++) {
+                  const a = (Math.PI * 2 * i) / 6, p = new THREE.Mesh(new THREE.SphereGeometry(0.42, 18, 16), pMat);
+                  p.scale.set(0.68, 0.16, 1.28); p.position.set(Math.cos(a) * 0.56, 0, Math.sin(a) * 0.56); p.rotation.y = -a + Math.PI / 2; p.rotation.x = -0.25; fh.add(p);
+                }
+                const pistil = new THREE.Mesh(new THREE.SphereGeometry(0.2, 16, 16), new THREE.MeshStandardMaterial({ color: 0x22c55e })); pistil.scale.set(1, 1.45, 1); pistil.position.y = 0.12; fh.add(pistil);
+                root.add(fh);
+              } else if (chapId === 9) {
+                const soil = new THREE.Mesh(new THREE.SphereGeometry(0.75, 24, 18), new THREE.MeshStandardMaterial({ color: 0x5c2d16, roughness: 0.85, bumpMap: TEX_ORGANIC, bumpScale: 0.08 }));
+                soil.scale.set(1.25, 0.36, 1.15); soil.position.y = -0.58; root.add(soil);
+                const sc = new THREE.CatmullRomCurve3([new THREE.Vector3(0, -0.52, 0), new THREE.Vector3(0.04, 0, 0), new THREE.Vector3(0.24, 0.45, 0.05), new THREE.Vector3(0.52, 0.78, 0.1)]);
+                root.add(new THREE.Mesh(new THREE.TubeGeometry(sc, 20, 0.075, 12, false), new THREE.MeshPhysicalMaterial({ color: 0x22c55e, roughness: 0.35 })));
+                const lMat = new THREE.MeshPhysicalMaterial({ color: 0x4ade80, roughness: 0.28 });
+                const l1 = new THREE.Mesh(new THREE.SphereGeometry(0.32, 16, 14), lMat); l1.scale.set(1.35, 0.16, 0.72); l1.position.set(0.72, 0.85, 0.12); l1.rotation.z = 0.45; root.add(l1);
+                const sun = new THREE.Mesh(new THREE.SphereGeometry(0.24, 20, 20), new THREE.MeshBasicMaterial({ color: 0xfef08a })); sun.position.set(0.95, 1.15, 0.18); root.add(sun);
+              }
+              return root;
+            }
+
+            map3dMeshes = CHAPTERS_DATA.map((chap) => {
+              const g = buildModel(chap.id);
+              g.userData = { chapId: chap.id };
+              map3dScene.add(g);
+              return g;
+            });
+
+            new ResizeObserver((entries) => {
+              for (const entry of entries) {
+                const w = entry.contentRect.width, h = entry.contentRect.height;
+                if (w > 0 && h > 0 && map3dRenderer && map3dCamera) {
+                  map3dCamera.aspect = w / h;
+                  map3dCamera.updateProjectionMatrix();
+                  map3dRenderer.setSize(w, h);
+                }
+              }
+            }).observe(stageEl);
+
+            const clock = new THREE.Clock();
+            function loop3D() {
+              requestAnimationFrame(loop3D);
+              const tabMap = document.getElementById("tab-map");
+              if (!map3dWebglOk || !map3dRenderer || (tabMap && tabMap.classList.contains("hidden"))) return;
+              const t = clock.getElapsedTime();
+              let d = (map3dTargetAngle - map3dCurrentAngle) % (Math.PI * 2);
+              if (d > Math.PI) d -= Math.PI * 2;
+              if (d < -Math.PI) d += Math.PI * 2;
+              map3dCurrentAngle += d * 0.1;
+
+              const rx = 3.25, rz = 2.95, total = map3dMeshes.length;
+              map3dMeshes.forEach((model, idx) => {
+                const theta = (idx * (Math.PI * 2)) / total - map3dCurrentAngle;
+                const z = Math.cos(theta) * rz;
+                const depth = (z + rz) / (2 * rz);
+                model.position.x = Math.sin(theta) * rx;
+                model.position.z = z - 0.55;
+                model.position.y = (1 - depth) * 0.32 + Math.sin(t * 2.1 + idx) * 0.06;
+                model.scale.setScalar(0.24 + Math.pow(depth, 1.7) * 0.48);
+                if (depth > 0.92) {
+                  model.rotation.y = Math.sin(t * 0.85) * 0.32 + map3dPointerX * 0.45;
+                  model.rotation.x = Math.cos(t * 0.7) * 0.07 + map3dPointerY * 0.35;
+                } else {
+                  model.rotation.y += 0.008; model.rotation.x = 0;
+                }
+                model.traverse((ch) => {
+                  if (ch.isMesh && ch.material) {
+                    if (ch.material.userData?.baseOp === undefined) {
+                      ch.material.userData = { ...ch.material.userData, baseOp: ch.material.opacity !== undefined ? ch.material.opacity : 1 };
+                    }
+                    ch.material.transparent = true;
+                    ch.material.opacity = ch.material.userData.baseOp * (0.14 + Math.pow(depth, 1.65) * 0.86);
+                  }
+                });
+              });
+
+              if (map3dPedestalRing && map3dPedestalDisc) {
+                const pulse = 1 + Math.sin(t * 2.2) * 0.04;
+                map3dPedestalRing.scale.set(pulse, pulse, 1);
+                map3dPedestalDisc.material.opacity = 0.68 + Math.sin(t * 2.2) * 0.16;
+              }
+              if (map3dStarField) map3dStarField.rotation.y = t * 0.025;
+
+              for (let i = map3dBurstParticles.length - 1; i >= 0; i--) {
+                const p = map3dBurstParticles[i];
+                p.position.x += p.userData.vx; p.position.y += p.userData.vy; p.position.z += p.userData.vz;
+                p.userData.vy -= 0.0035; p.userData.life -= 0.022;
+                p.material.opacity = Math.max(0, p.userData.life);
+                if (p.userData.life <= 0) { map3dScene.remove(p); map3dBurstParticles.splice(i, 1); }
+              }
+              map3dRenderer.render(map3dScene, map3dCamera);
+            }
+            loop3D();
+          }
+        } catch (e) { map3dWebglOk = false; }
+      }
+
+      if (!map3dWebglOk) {
+        canvasEl.classList.add("hidden");
+        fallbackEl.classList.remove("hidden");
+        fallbackEl.classList.add("flex");
+      }
+
+      // Pointer swipe, parallax & raycast click
+      const raycaster = typeof THREE !== "undefined" ? new THREE.Raycaster() : null;
+      const pointerVec = typeof THREE !== "undefined" ? new THREE.Vector2() : null;
+      let dragStartX = 0, isDragging = false;
+
+      canvasEl.addEventListener("pointerdown", (e) => { dragStartX = e.clientX; isDragging = true; });
+      canvasEl.addEventListener("pointermove", (e) => {
+        const rect = stageEl.getBoundingClientRect();
+        const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+        const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+        map3dPointerX = nx; map3dPointerY = ny;
+        const wm = document.getElementById("watermark-numeral");
+        if (wm) wm.style.transform = `translate(calc(-50% + ${-nx * 14}px), calc(-56% + ${-ny * 12}px))`;
+      });
+      canvasEl.addEventListener("pointerup", (e) => {
+        if (!isDragging) return;
+        isDragging = false;
+        const dx = e.clientX - dragStartX;
+        if (Math.abs(dx) > 34) {
+          selectMap3DChapter(dx > 0 ? map3dActiveIdx + 1 : map3dActiveIdx - 1);
+          return;
+        }
+        if (map3dWebglOk && raycaster && map3dCamera) {
+          const rect = canvasEl.getBoundingClientRect();
+          pointerVec.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+          pointerVec.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+          raycaster.setFromCamera(pointerVec, map3dCamera);
+          const hits = raycaster.intersectObjects(map3dMeshes, true);
+          if (hits.length > 0) {
+            let obj = hits[0].object;
+            while (obj && !obj.userData.chapId) obj = obj.parent;
+            if (obj && obj.userData.chapId) {
+              const cIdx = CHAPTERS_DATA.findIndex(c => c.id === obj.userData.chapId);
+              if (cIdx === map3dActiveIdx) openChapterModal(obj.userData.chapId);
+              else if (cIdx !== -1) selectMap3DChapter(cIdx);
+            }
+          }
+        }
+      });
+
+      document.getElementById("btn-toggle-goftars")?.addEventListener("click", () => {
+        map3dDrawerOpen = !map3dDrawerOpen;
+        const drawer = document.getElementById("top-goftars-drawer");
+        const arrow = document.getElementById("btn-goftars-arrow");
+        if (drawer) {
+          drawer.classList.toggle("map3d-drawer-open", map3dDrawerOpen);
+          drawer.classList.toggle("map3d-drawer-closed", !map3dDrawerOpen);
+        }
+        if (arrow) arrow.style.transform = map3dDrawerOpen ? "rotate(180deg)" : "rotate(0deg)";
+      });
+
+      document.getElementById("btn-drawer-open-modal")?.addEventListener("click", () => {
+        const chap = CHAPTERS_DATA[map3dActiveIdx];
+        if (chap) openChapterModal(chap.id);
+      });
+      document.getElementById("btn-next-chapter")?.addEventListener("click", () => selectMap3DChapter(map3dActiveIdx + 1));
+      document.getElementById("btn-prev-chapter")?.addEventListener("click", () => selectMap3DChapter(map3dActiveIdx - 1));
+      document.getElementById("btn-next-goftar-row")?.addEventListener("click", () => {
+        const chap = CHAPTERS_DATA[map3dActiveIdx];
+        if (!chap) return;
+        const nextIdx = chap.goftars.findIndex(g => !state.completedGoftars.includes(g.id));
+        openChapterModal(chap.id, "notes", nextIdx >= 0 ? nextIdx : 0);
+      });
+      document.getElementById("btn-continue-chapter")?.addEventListener("click", () => {
+        const chap = CHAPTERS_DATA[map3dActiveIdx];
+        if (chap) openChapterModal(chap.id);
+      });
+
+      document.getElementById("btn-treasure-chest")?.addEventListener("click", () => {
+        playSound("chime");
+        triggerMap3DBurst(new THREE.Vector3(-1.25, 1.25, 2.4));
+        const today = new Date().toDateString();
+        if (state.mapChestClaimDate !== today) {
+          state.mapChestClaimDate = today;
+          state.xp = (state.xp || 0) + 50;
+          state.coins = (state.coins || 0) + 15;
+          saveState();
+          updateHUD();
+          renderMap();
+          showToast("🎁 جایزه روزانه صندوق نقشه دریافت شد! +۵۰ XP و +۱۵ 🧬", "emerald");
+        } else {
+          showToast("✨ صندوق امروز قبلاً باز شده است؛ فردا دوباره سر بزن!", "amber");
+        }
+      });
+    }
+
+    function selectMap3DChapter(index) {
+      const len = CHAPTERS_DATA.length;
+      map3dActiveIdx = ((index % len) + len) % len;
+      playSound("click");
+      renderMap();
+    }
+
     function renderMap() {
+      bootMap3DStage();
       renderDailyQuests();
       updateStudyPlannerSummaries();
-      const container = document.getElementById("chapters-path-container");
+
       const totalGoftars = CHAPTERS_DATA.reduce((sum, ch) => sum + ch.goftars.length, 0);
-      const totalMilestones = totalGoftars + CHAPTERS_DATA.length;
-      const doneMilestones = state.completedGoftars.length + state.defeatedBosses.length;
-      const totalPct = Math.min(100, Math.round((doneMilestones / totalMilestones) * 100));
+      const totalBossStages = CHAPTERS_DATA.length * BOSS_STAGES_PER_CHAPTER;
+      const doneMilestones = state.completedGoftars.length + getTotalDefeatedBossStagesCount();
+      const totalPct = Math.min(100, Math.round((doneMilestones / (totalGoftars + totalBossStages)) * 100));
 
-      document.getElementById("map-total-percent").textContent = `${totalPct}%`;
-      document.getElementById("map-total-bar").style.width = `${totalPct}%`;
+      const pctEl = document.getElementById("map-total-percent");
+      const barEl = document.getElementById("map-total-bar");
+      if (pctEl) pctEl.textContent = `${totalPct}%`;
+      if (barEl) barEl.style.width = `${totalPct}%`;
 
-      container.innerHTML = CHAPTERS_DATA.map((chap) => {
-        const doneGoftarsCount = chap.goftars.filter(g => state.completedGoftars.includes(g.id)).length;
-        const bossDefeated = state.defeatedBosses.includes(chap.id);
-        const chapPct = Math.round(((doneGoftarsCount + (bossDefeated ? 1 : 0)) / (chap.goftars.length + 1)) * 100);
+      const chap = CHAPTERS_DATA[map3dActiveIdx] || CHAPTERS_DATA[0];
+      const theme = MAP3D_THEMES[map3dActiveIdx] || MAP3D_THEMES[0];
+      const doneGoftarsCount = chap.goftars.filter(g => state.completedGoftars.includes(g.id)).length;
+      const clearedStagesCount = getChapterDefeatedBossStages(chap.id).length;
+      const chapPct = Math.round(((doneGoftarsCount + clearedStagesCount) / (chap.goftars.length + BOSS_STAGES_PER_CHAPTER)) * 100);
+      const nextGoftar = chap.goftars.find(g => !state.completedGoftars.includes(g.id)) || chap.goftars[0];
 
-        return `
-          <div onclick="openChapterModal(${chap.id})" class="cursor-pointer glass-card rounded-3xl p-4 sm:p-5 border ${bossDefeated ? "border-emerald-500/50 neon-glow" : "border-slate-200/60 dark:border-slate-800"} hover:border-emerald-400 transition-all group">
-            <div class="flex items-center justify-between gap-3">
-              <div class="flex items-center gap-3.5 min-w-0">
-                <div class="w-14 h-14 rounded-2xl bg-gradient-to-br ${bossDefeated ? "from-emerald-500 to-teal-700" : "from-slate-700 to-slate-800"} flex items-center justify-center text-3xl shrink-0 shadow-md group-hover:scale-105 transition">
-                  ${chap.icon}
-                </div>
-                <div class="min-w-0 space-y-1">
-                  <div class="flex flex-wrap items-center gap-1.5">
-                    <span class="text-[10px] font-black px-2 py-0.5 rounded-md bg-indigo-500/15 text-indigo-400">${chap.goftars.length} گفتار</span>
-                    <span class="text-[10px] font-black px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-400">🗂️ ${chap.flashcards.length} کارت</span>
-                    ${bossDefeated ? `<span class="text-[10px] font-black px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-400">👑 باس شکست خورد</span>` : `<span class="text-[10px] font-bold text-rose-400">👹 ${chap.bossName}</span>`}
-                  </div>
-                  <h3 class="text-sm sm:text-base font-black truncate">${chap.title}</h3>
-                  <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">
-                    مطالعه گفتارها: ${doneGoftarsCount} از ${chap.goftars.length} • تسلط: ${chapPct}%
-                  </p>
-                </div>
-              </div>
-              <div class="shrink-0">
-                <span class="inline-flex items-center justify-center px-3.5 py-2 rounded-xl bg-emerald-600/15 text-emerald-400 text-xs font-black group-hover:bg-emerald-600 group-hover:text-white transition">
-                  ورود ←
-                </span>
-              </div>
+      map3dTargetAngle = (map3dActiveIdx * (Math.PI * 2)) / CHAPTERS_DATA.length;
+
+      const stageEl = document.getElementById("biosolo-3d-map-stage");
+      if (stageEl) stageEl.style.setProperty("--stage-glow", theme.glowCss);
+      if (map3dWebglOk && map3dSpotLight) {
+        map3dSpotLight.color.setHex(theme.accentHex);
+        if (map3dPedestalRing) map3dPedestalRing.material.color.setHex(theme.accentHex);
+      } else {
+        const fb = document.getElementById("webgl-fallback-layer");
+        if (fb) {
+          fb.innerHTML = CHAPTERS_DATA.map((c, i) => {
+            let diff = i - map3dActiveIdx;
+            if (diff > 4) diff -= 9; if (diff < -4) diff += 9;
+            const tx = diff === 0 ? 0 : diff === 1 ? -105 : diff === -1 ? 105 : 0;
+            const sc = diff === 0 ? 1 : Math.abs(diff) === 1 ? 0.5 : 0.2;
+            const op = diff === 0 ? 1 : Math.abs(diff) === 1 ? 0.5 : 0;
+            return `<div onclick="${diff === 0 ? `openChapterModal(${c.id})` : `selectMap3DChapter(${i})`}"
+                         style="transform: translate3d(${tx}px, 0, 0) scale(${sc}); opacity: ${op};"
+                         class="absolute transition-all duration-500 text-6xl cursor-pointer">${c.icon}</div>`;
+          }).join("");
+        }
+      }
+
+      const wm = document.getElementById("watermark-numeral");
+      if (wm) { wm.textContent = theme.numFa; wm.setAttribute("data-num", theme.numFa); }
+
+      const counterEl = document.getElementById("hud-chap-counter");
+      if (counterEl) { counterEl.textContent = `فصل ${theme.numFa} از ۹`; counterEl.style.color = theme.dotColor; }
+
+      const titleEl = document.getElementById("hud-chap-title");
+      if (titleEl) titleEl.textContent = chap.title.replace(/^فصل\s*[۰-۹0-9]+\s*:\s*/, "");
+
+      const masteryEl = document.getElementById("hud-chap-mastery");
+      if (masteryEl) masteryEl.textContent = `تسلط: ${toFaDigits3D(chapPct)}٪`;
+
+      const drawerTitle = document.getElementById("drawer-title");
+      if (drawerTitle) drawerTitle.textContent = `گفتارهای فصل ${theme.numFa} (${toFaDigits3D(doneGoftarsCount)} از ${toFaDigits3D(chap.goftars.length)})`;
+
+      const drawerList = document.getElementById("drawer-lessons-container");
+      if (drawerList) {
+        drawerList.innerHTML = chap.goftars.map((g, gIdx) => {
+          const isDone = state.completedGoftars.includes(g.id);
+          return `
+            <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-white/5 border ${isDone ? "border-emerald-400/40" : "border-white/10"}">
+              <button type="button" onclick="openChapterModal(${chap.id}, 'notes', ${gIdx})"
+                      class="text-right text-[11px] font-bold ${isDone ? "text-emerald-300" : "text-slate-100"} truncate flex-1">
+                ${g.title}
+              </button>
+              <span class="w-5 h-5 rounded-md flex items-center justify-center text-[10px] font-black ${
+                isDone ? "bg-emerald-500 text-slate-950" : "bg-white/10 text-slate-400"
+              }">${isDone ? "✓" : "○"}</span>
             </div>
-            <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden mt-3.5">
-              <div class="h-full bg-gradient-to-l from-emerald-400 to-teal-500 rounded-full transition-all duration-500" style="width: ${chapPct}%"></div>
-            </div>
-          </div>
-        `;
-      }).join("");
+          `;
+        }).join("");
+      }
+
+      const nextNum = nextGoftar.id.split("-")[1] || "1";
+      const nextBadge = document.getElementById("dock-next-badge");
+      if (nextBadge) { nextBadge.textContent = toFaDigits3D(nextNum); nextBadge.style.borderColor = theme.dotColor; }
+
+      const nextTag = document.getElementById("dock-next-tag");
+      if (nextTag) nextTag.textContent = doneGoftarsCount === chap.goftars.length ? "تمام گفتارها مطالعه شد ✓" : "گفتار بعدی";
+
+      const nextTitle = document.getElementById("dock-next-title");
+      if (nextTitle) nextTitle.textContent = nextGoftar.title;
+
+      const dotsEl = document.getElementById("dock-pagination-dots");
+      if (dotsEl) {
+        dotsEl.innerHTML = CHAPTERS_DATA.map((c, i) => {
+          const t = MAP3D_THEMES[i] || MAP3D_THEMES[0];
+          const cDone = c.goftars.filter(g => state.completedGoftars.includes(g.id)).length === c.goftars.length;
+          if (i === map3dActiveIdx) {
+            return `<button type="button" onclick="selectMap3DChapter(${i})" aria-label="فصل ${t.numFa}"
+                            style="background-color:${t.dotColor}; box-shadow:0 0 10px ${t.dotColor};"
+                            class="h-2 w-5 rounded-full transition-all duration-300"></button>`;
+          }
+          return `<button type="button" onclick="selectMap3DChapter(${i})" aria-label="فصل ${t.numFa}"
+                          class="h-2 w-2 rounded-full transition-all duration-300 ${cDone ? "bg-emerald-400" : "bg-white/25 hover:bg-white/50"}"></button>`;
+        }).join("");
+      }
+
+      const chestClaimedToday = state.mapChestClaimDate === new Date().toDateString();
+      document.getElementById("chest-exclamation")?.classList.toggle("hidden", chestClaimedToday);
+      document.getElementById("chest-exclamation-solid")?.classList.toggle("hidden", chestClaimedToday);
     }
 
     function openChapterModal(chapId, initialSubTab = "notes", initialGoftarIdx = 0) {
@@ -7113,36 +8021,208 @@
 
     // 6D. Chapter Boss Fight
     let bossQuestions = [];
+    let bossViewMode = "map"; // "map" | "battle"
+    let activeBossStage = 1;
     let bossIdx = 0;
     let bossHp = 100;
     let playerHearts = 3;
+    let bossMaxHearts = 3;
     let bossLocked = false;
+    let bossStageRewarded = false;
+
+    function getBossStageConfig(chap, stageNum) {
+      const s = Math.max(1, Math.min(BOSS_STAGES_PER_CHAPTER, Number(stageNum) || 1));
+      const allCfg = normalizeBossStagesConfig(BOSS_STAGES_CUSTOM_CONFIG);
+      const base = allCfg[s];
+      if (s === 10) {
+        return {
+          ...base,
+          stage: 10,
+          title: base.title ? base.title : `باس نهایی: ${chap.bossName}`,
+          subtitle: `فتح کامل فصل و دریافت نشان «${chap.bossBadge}»`,
+          icon: chap.bossIcon || base.icon || "👑",
+          isFinalBoss: true
+        };
+      }
+      return { ...base, stage: s };
+    }
+
+    function buildBossStageQuestions(chap, stageNum, count) {
+      const primaryPool = (Array.isArray(chap.bossQuiz) && chap.bossQuiz.length > 0) ? [...chap.bossQuiz] : [...chap.quiz];
+      const fallbackPool = Array.isArray(chap.quiz) ? [...chap.quiz] : [];
+      const combined = [];
+      const seen = new Set();
+      [...primaryPool, ...fallbackPool].forEach(q => {
+        if (q && q.q && !seen.has(q.q)) {
+          seen.add(q.q);
+          combined.push({ ...q, options: [...q.options] });
+        }
+      });
+      if (combined.length === 0) return [];
+
+      const total = combined.length;
+      if (total >= count * 2) {
+        const startRatio = ((stageNum - 1) / BOSS_STAGES_PER_CHAPTER) * 0.65;
+        const startIdx = Math.min(Math.max(0, total - count), Math.floor(total * startRatio));
+        const windowSize = Math.min(total - startIdx, Math.max(count + 2, Math.ceil(total * 0.45)));
+        const slicePool = combined.slice(startIdx, startIdx + windowSize).sort(() => Math.random() - 0.5);
+        if (slicePool.length >= count) return slicePool.slice(0, count);
+      }
+      const picked = [...combined].sort(() => Math.random() - 0.5);
+      if (picked.length >= count) return picked.slice(0, count);
+      // If admin requested more questions than available unique pool, fill remaining without crashing
+      const result = [...picked];
+      while (result.length < count) {
+        const extra = combined[Math.floor(Math.random() * combined.length)];
+        result.push({ ...extra, options: [...extra.options] });
+      }
+      return result;
+    }
 
     function initChapterBoss() {
+      bossViewMode = "map";
+      bossLocked = false;
+      renderChapterBoss();
+    }
+
+    function exitBossStageBattle() {
+      playSound("click");
+      bossViewMode = "map";
+      bossLocked = false;
+      renderChapterBoss();
+    }
+
+    function startBossStage(stageNum) {
       const chap = CHAPTERS_DATA.find(c => c.id === currentChapterId);
-      const bSource = (Array.isArray(chap.bossQuiz) && chap.bossQuiz.length > 0) ? chap.bossQuiz : chap.quiz;
-      bossQuestions = [...bSource].sort(() => Math.random() - 0.5);
+      if (!chap) return;
+      const maxUnlocked = getChapterMaxUnlockedBossStage(chap.id);
+      if (stageNum > maxUnlocked) {
+        playSound("wrong");
+        showToast(`🔒 ابتدا مرحله ${maxUnlocked} را شکست بده تا مرحله ${stageNum} باز شود!`, "amber");
+        return;
+      }
+      const cfg = getBossStageConfig(chap, stageNum);
+      playSound("click");
+      activeBossStage = stageNum;
+      bossQuestions = buildBossStageQuestions(chap, stageNum, cfg.qCount);
       bossIdx = 0;
       bossHp = 100;
-      playerHearts = 3;
+      bossMaxHearts = cfg.hearts;
+      playerHearts = cfg.hearts;
       bossLocked = false;
+      bossStageRewarded = false;
+      bossViewMode = "battle";
       renderChapterBoss();
     }
 
     function renderChapterBoss() {
       const chap = CHAPTERS_DATA.find(c => c.id === currentChapterId);
       const container = document.getElementById("chap-body-boss");
+      if (!chap || !container) return;
+
+      const clearedStages = getChapterDefeatedBossStages(chap.id);
+      const maxUnlocked = getChapterMaxUnlockedBossStage(chap.id);
+      const clearedCount = clearedStages.length;
+      const progressPct = Math.round((clearedCount / BOSS_STAGES_PER_CHAPTER) * 100);
+
+      // VIEW 1: 10-STAGE BOSS MAP SELECTOR
+      if (bossViewMode === "map") {
+        const nextStageCfg = getBossStageConfig(chap, maxUnlocked);
+        const allCleared = clearedCount >= BOSS_STAGES_PER_CHAPTER;
+        container.innerHTML = `
+          <div class="space-y-5 animate-pop">
+            <div class="p-4 sm:p-5 rounded-3xl bg-gradient-to-l from-rose-600/20 via-amber-500/10 to-slate-900 border border-rose-500/35 boss-glow space-y-3.5">
+              <div class="flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                  <div class="w-14 h-14 rounded-2xl bg-rose-500/20 border border-rose-500/40 flex items-center justify-center text-3xl shrink-0 animate-float">${chap.bossIcon}</div>
+                  <div class="min-w-0">
+                    <span class="inline-block px-2 py-0.5 rounded-md bg-rose-500/20 text-rose-300 text-[10px] font-black mb-1">چالش ۱۰ مرحله‌ای باس‌فایت</span>
+                    <h3 class="text-base sm:text-lg font-black text-rose-400 truncate">${chap.bossName}</h3>
+                    <p class="text-[11px] text-slate-400 truncate">نشان نهایی فصل: <span class="text-amber-400 font-black">${chap.bossBadge}</span></p>
+                  </div>
+                </div>
+                <div class="text-left shrink-0">
+                  <div class="text-lg sm:text-xl font-black text-emerald-400">${clearedCount}/۱۰</div>
+                  <div class="text-[10px] text-slate-400">مرحله فتح‌شده</div>
+                </div>
+              </div>
+
+              <div class="w-full h-2 bg-slate-950/80 rounded-full overflow-hidden">
+                <div class="h-full bg-gradient-to-l from-emerald-400 via-amber-400 to-rose-500 rounded-full transition-all duration-500" style="width: ${progressPct}%"></div>
+              </div>
+
+              <button onclick="startBossStage(${allCleared ? 10 : maxUnlocked})" class="w-full py-3.5 rounded-2xl bg-gradient-to-l from-rose-600 to-amber-600 hover:opacity-95 text-white text-xs sm:text-sm font-black shadow-lg shadow-rose-600/25 transition">
+                ${allCleared ? `👑 نبرد مجدد با باس نهایی (مرحله ۱۰)` : `⚔️ ورود به مرحله فعال: مرحله ${maxUnlocked} (${nextStageCfg.title})`}
+              </button>
+            </div>
+
+            <div class="space-y-2">
+              <div class="flex items-center justify-between text-xs font-black px-1">
+                <span class="text-slate-300">🗺️ نقشه مراحل ۱۰گانه باس‌فایت فصل:</span>
+                <span class="text-[11px] text-amber-400">مرحله ۱۰ = باس اصلی 👑</span>
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+                ${Array.from({ length: BOSS_STAGES_PER_CHAPTER }, (_, idx) => idx + 1).map(sNum => {
+                  const cfg = getBossStageConfig(chap, sNum);
+                  const isCleared = clearedStages.includes(sNum);
+                  const isUnlocked = sNum <= maxUnlocked;
+                  const isCurrent = sNum === maxUnlocked && !isCleared;
+                  const isFinal = sNum === 10;
+
+                  let cardBorder = "bg-slate-200/50 dark:bg-slate-900/60 border-slate-300/50 dark:border-slate-800 opacity-60";
+                  let statusPill = `<span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-400 text-[10px] font-black">🔒 قفل</span>`;
+                  if (isCleared) {
+                    cardBorder = "bg-emerald-500/10 border-emerald-500/45 hover:border-emerald-400";
+                    statusPill = `<span class="px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-400 text-[10px] font-black">✅ فتح شد</span>`;
+                  } else if (isCurrent) {
+                    cardBorder = isFinal
+                      ? "bg-gradient-to-b from-amber-500/20 to-rose-600/20 border-amber-400 ring-2 ring-amber-500/30"
+                      : "bg-rose-500/15 border-rose-500 ring-2 ring-rose-500/25";
+                    statusPill = `<span class="px-2 py-0.5 rounded-md bg-rose-600 text-white text-[10px] font-black animate-pulse">🔥 فعال</span>`;
+                  } else if (isUnlocked) {
+                    cardBorder = "bg-slate-900/90 border-indigo-500/40 hover:border-indigo-400";
+                    statusPill = `<span class="px-2 py-0.5 rounded-md bg-indigo-500/20 text-indigo-300 text-[10px] font-black">آماده</span>`;
+                  }
+
+                  return `
+                    <button type="button" onclick="startBossStage(${sNum})" class="p-3 rounded-2xl border text-right flex flex-col justify-between gap-2 transition-all ${cardBorder} ${isFinal ? "col-span-2 sm:col-span-1" : ""}">
+                      <div class="flex items-center justify-between gap-1 w-full">
+                        <span class="text-xs font-black ${isFinal ? "text-amber-400" : isCleared ? "text-emerald-400" : isCurrent ? "text-rose-400" : "text-slate-400"}">مرحله ${sNum}</span>
+                        ${statusPill}
+                      </div>
+                      <div class="space-y-0.5">
+                        <div class="text-lg">${isUnlocked ? cfg.icon : "🔒"}</div>
+                        <div class="text-[11px] font-black text-slate-900 dark:text-white leading-snug line-clamp-1">${cfg.title}</div>
+                        <div class="text-[10px] text-slate-500 dark:text-slate-400">${cfg.qCount} سوال • ${"❤️".repeat(cfg.hearts)}</div>
+                      </div>
+                      <div class="text-[10px] font-black text-amber-400 pt-1 border-t border-slate-700/40 w-full">
+                        +${isCleared ? cfg.replayXp : cfg.xp} XP • +${isCleared ? cfg.replayCoins : cfg.coins} 🧬
+                      </div>
+                    </button>
+                  `;
+                }).join("")}
+              </div>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      // VIEW 2: ACTIVE STAGE BATTLE
+      const stageCfg = getBossStageConfig(chap, activeBossStage);
 
       if (playerHearts <= 0) {
         playSound("wrong");
         container.innerHTML = `
           <div class="text-center space-y-4 py-6 animate-pop">
             <div class="text-5xl">💀</div>
-            <h3 class="text-lg font-black text-rose-400">شکست در برابر ${chap.bossName}!</h3>
-            <p class="text-xs text-slate-400">نگران نباش! درسنامه را مرور کن و دوباره به نبرد برگرد.</p>
-            <div class="flex justify-center gap-3 pt-2">
-              <button onclick="switchChapterSubTab('notes')" class="px-4 py-2.5 rounded-xl bg-slate-800 text-white text-xs font-black">📖 مرور درسنامه</button>
-              <button onclick="initChapterBoss()" class="px-5 py-2.5 rounded-xl bg-rose-600 text-white text-xs font-black shadow-lg">⚔️ تلاش مجدد</button>
+            <span class="inline-block px-3 py-0.5 rounded-full bg-rose-500/15 text-rose-400 text-[11px] font-black">مرحله ${activeBossStage} از ۱۰ • ${stageCfg.title}</span>
+            <h3 class="text-lg font-black text-rose-400">شکست در مرحله ${activeBossStage}!</h3>
+            <p class="text-xs text-slate-400 max-w-sm mx-auto leading-relaxed">جان‌هایت در این مرحله تمام شد. درسنامه را مرور کن یا دوباره همین مرحله را شکست بده!</p>
+            <div class="flex flex-wrap justify-center gap-2.5 pt-2">
+              <button onclick="exitBossStageBattle()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-black">🗺️ لیست ۱۰ مرحله</button>
+              <button onclick="switchChapterSubTab('notes')" class="px-4 py-2.5 rounded-xl bg-indigo-600/20 border border-indigo-500/40 text-indigo-300 text-xs font-black">📖 مرور درسنامه</button>
+              <button onclick="startBossStage(${activeBossStage})" class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-black shadow-lg">⚔️ تلاش مجدد مرحله ${activeBossStage}</button>
             </div>
           </div>
         `;
@@ -7150,22 +8230,46 @@
       }
 
       if (bossIdx >= bossQuestions.length || bossHp <= 0) {
-        const firstTime = !state.defeatedBosses.includes(chap.id);
-        if (firstTime) {
+        const stagesArr = getChapterDefeatedBossStages(chap.id);
+        const firstTimeStage = !stagesArr.includes(activeBossStage);
+        if (firstTimeStage) {
+          stagesArr.push(activeBossStage);
+          stagesArr.sort((a, b) => a - b);
+          state.defeatedBossStages[chap.id] = stagesArr;
+        }
+        const chapterConquered = activeBossStage === BOSS_STAGES_PER_CHAPTER || stagesArr.length >= BOSS_STAGES_PER_CHAPTER;
+        if (chapterConquered && !state.defeatedBosses.includes(chap.id)) {
           state.defeatedBosses.push(chap.id);
         }
-        playSound("win");
-        awardRewards(firstTime ? 150 : 60, firstTime ? 40 : 15, `پیروزی بر ${chap.bossName}!`);
+        if (!bossStageRewarded) {
+          bossStageRewarded = true;
+          playSound("win");
+          const xpWin = firstTimeStage ? stageCfg.xp : stageCfg.replayXp;
+          const coinWin = firstTimeStage ? stageCfg.coins : stageCfg.replayCoins;
+          awardRewards(xpWin, coinWin, chapterConquered ? `فتح کامل ${chap.bossName}!` : `پیروزی در مرحله ${activeBossStage} از ۱۰!`);
+        }
+        const hasNextStage = activeBossStage < BOSS_STAGES_PER_CHAPTER;
+        const nextStageNum = activeBossStage + 1;
+        const nextCfg = hasNextStage ? getBossStageConfig(chap, nextStageNum) : null;
 
         container.innerHTML = `
           <div class="text-center space-y-4 py-6 animate-pop">
-            <div class="text-6xl animate-float">🏆</div>
-            <span class="inline-block px-3 py-1 rounded-full bg-amber-500/20 text-amber-400 text-xs font-black">نشان افتخار: ${chap.bossBadge}</span>
-            <h3 class="text-xl font-black text-emerald-400">${chap.bossName} شکست خورد!</h3>
-            <p class="text-xs text-slate-400">این فصل به طور کامل در نقشه فتح شد.</p>
-            <button onclick="closeChapterModal()" class="px-6 py-3 rounded-2xl bg-emerald-600 text-white text-xs font-black shadow-lg">
-              بازگشت به نقشه ۹ فصل 🗺️
-            </button>
+            <div class="text-6xl animate-float">${chapterConquered ? "🏆" : "🎉"}</div>
+            <span class="inline-block px-3 py-1 rounded-full ${chapterConquered ? "bg-amber-500/20 text-amber-400" : "bg-emerald-500/20 text-emerald-400"} text-xs font-black">
+              ${chapterConquered ? `نشان افتخار فصل کسب شد: ${chap.bossBadge}` : `مرحله ${activeBossStage} از ۱۰ فتح شد! (${stagesArr.length}/۱۰)`}
+            </span>
+            <h3 class="text-xl font-black text-emerald-400">
+              ${chapterConquered ? `${chap.bossName} به‌طور کامل شکست خورد!` : `${stageCfg.title} مغلوب شد!`}
+            </h3>
+            <p class="text-xs text-slate-400 max-w-sm mx-auto leading-relaxed">
+              ${hasNextStage ? `مرحله ${nextStageNum} (${nextCfg.title}) اکنون باز شد! آماده‌ای ادامه بدی؟` : `تمام ۱۰ مرحله باس‌فایت این فصل را با موفقیت فتح کردی!`}
+            </p>
+            <div class="flex flex-wrap justify-center gap-2.5 pt-2">
+              <button onclick="exitBossStageBattle()" class="px-4 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-black">🗺️ نقشه ۱۰ مرحله</button>
+              ${hasNextStage
+                ? `<button onclick="startBossStage(${nextStageNum})" class="px-6 py-3 rounded-2xl bg-gradient-to-l from-rose-600 to-amber-600 hover:opacity-95 text-white text-xs font-black shadow-lg">⚔️ ورود به مرحله ${nextStageNum} (${nextCfg.title}) ←</button>`
+                : `<button onclick="closeChapterModal()" class="px-6 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black shadow-lg">بازگشت به نقشه ۹ فصل 🗺️</button>`}
+            </div>
           </div>
         `;
         return;
@@ -7174,34 +8278,34 @@
       const qObj = bossQuestions[bossIdx];
       container.innerHTML = `
         <div class="space-y-4 animate-pop">
+          <div class="flex items-center justify-between gap-2">
+            <button onclick="exitBossStageBattle()" class="px-3 py-1.5 rounded-xl bg-slate-200/80 dark:bg-slate-800 text-[11px] font-black text-slate-600 dark:text-slate-300 hover:opacity-80">→ بازگشت به ۱۰ مرحله</button>
+            <span class="px-2.5 py-1 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-400 text-[11px] font-black">مرحله ${activeBossStage} از ۱۰ • سوال ${bossIdx + 1}/${bossQuestions.length}</span>
+          </div>
+
           <div class="flex items-center justify-between p-3.5 rounded-2xl bg-rose-500/10 border border-rose-500/25">
-            <div class="flex items-center gap-2.5">
-              <span class="text-3xl">${chap.bossIcon}</span>
-              <div>
-                <div class="text-xs sm:text-sm font-black text-rose-400">${chap.bossName}</div>
-                <div class="text-[11px] text-slate-400">جان شما: ${"❤️".repeat(playerHearts)}${"🖤".repeat(3 - playerHearts)}</div>
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="text-3xl shrink-0">${stageCfg.icon}</span>
+              <div class="min-w-0">
+                <div class="text-xs sm:text-sm font-black text-rose-400 truncate">${stageCfg.title}</div>
+                <div class="text-[11px] text-slate-400">جان شما: ${"❤️".repeat(playerHearts)}${"🖤".repeat(Math.max(0, bossMaxHearts - playerHearts))}</div>
               </div>
             </div>
-            <div class="w-28 sm:w-36">
-              <div class="flex justify-between text-[10px] font-black text-rose-400 mb-1">
-                <span>HP باس</span>
-                <span>${bossHp}%</span>
-              </div>
-              <div class="w-full h-2.5 bg-slate-900 rounded-full overflow-hidden">
-                <div class="h-full bg-gradient-to-l from-rose-500 to-amber-500 transition-all duration-300" style="width: ${bossHp}%"></div>
-              </div>
+            <div class="w-28 sm:w-36 shrink-0">
+              <div class="flex justify-between text-[10px] font-black text-rose-400 mb-1"><span>HP باس</span><span>${bossHp}%</span></div>
+              <div class="w-full h-2.5 bg-slate-900 rounded-full overflow-hidden"><div class="h-full bg-gradient-to-l from-rose-500 to-amber-500 transition-all duration-300" style="width: ${bossHp}%"></div></div>
             </div>
           </div>
 
           <p class="text-sm sm:text-base font-black leading-relaxed">${qObj.q}</p>
           ${renderQuestionImageBlock(qObj)}
           <div class="space-y-2.5" id="boss-options">
-            ${qObj.options.map((opt, idx) => `
-              <button onclick="answerBossFight(${idx})" class="w-full text-right p-3.5 rounded-2xl bg-slate-200/70 dark:bg-slate-900 border border-slate-300/60 dark:border-slate-800 hover:border-rose-500 text-xs sm:text-sm font-bold transition">
-                ${idx + 1}) ${opt}
-              </button>
-            `).join("")}
+            ${qObj.options.map((opt, idx) => `<button onclick="answerBossFight(${idx})" class="w-full text-right p-3.5 rounded-2xl bg-slate-200/70 dark:bg-slate-900 border border-slate-300/60 dark:border-slate-800 hover:border-rose-500 text-xs sm:text-sm font-bold transition">${idx + 1}) ${opt}</button>`).join("")}
           </div>
+          <div id="boss-exp" class="hidden p-3.5 rounded-2xl bg-indigo-500/10 border border-indigo-500/25 text-xs leading-relaxed text-indigo-300"></div>
+          <button id="boss-next-btn" onclick="nextBossFightQuestion()" class="hidden w-full py-3 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-black shadow-md transition">
+            ${bossIdx + 1 >= bossQuestions.length ? "مشاهده نتیجه مرحله 🏆" : "ضربه بعدی ←"}
+          </button>
         </div>
       `;
     }
@@ -7211,28 +8315,40 @@
       bossLocked = true;
       const qObj = bossQuestions[bossIdx];
       const buttons = document.querySelectorAll("#boss-options button");
-
       state.totalAnswered++;
+      if (!Array.isArray(state.wrongQuestions)) state.wrongQuestions = [];
       if (chosenIdx === qObj.answer) {
         state.totalCorrect++;
         state.dailyCorrect = (state.dailyCorrect || 0) + 1;
+        state.wrongQuestions = state.wrongQuestions.filter(w => w.q !== qObj.q);
         playSound("correct");
         buttons[chosenIdx].className = "w-full text-right p-3.5 rounded-2xl bg-emerald-500/25 border border-emerald-500 text-emerald-400 text-xs sm:text-sm font-black";
-        const dmg = Math.ceil(100 / bossQuestions.length);
-        bossHp = Math.max(0, bossHp - dmg);
+        const dmg = Math.ceil(100 / Math.max(1, bossQuestions.length));
+        bossHp = (bossIdx + 1 >= bossQuestions.length) ? 0 : Math.max(0, bossHp - dmg);
       } else {
+        if (!state.wrongQuestions.some(w => w.q === qObj.q)) state.wrongQuestions.push({ ...qObj, chapId: currentChapterId });
         playSound("wrong");
         buttons[chosenIdx].className = "w-full text-right p-3.5 rounded-2xl bg-rose-500/25 border border-rose-500 text-rose-400 text-xs sm:text-sm font-black animate-shake";
         buttons[qObj.answer].className = "w-full text-right p-3.5 rounded-2xl bg-emerald-500/25 border border-emerald-500 text-emerald-400 text-xs sm:text-sm font-black";
-        playerHearts--;
+        playerHearts = Math.max(0, playerHearts - 1);
       }
       saveState();
+      const expEl = document.getElementById("boss-exp");
+      if (expEl && qObj.exp) {
+        expEl.innerHTML = `<strong>💡 نکته کنکوری:</strong> ${qObj.exp}`;
+        expEl.classList.remove("hidden");
+      }
+      const nextBtn = document.getElementById("boss-next-btn");
+      if (nextBtn) {
+        if (playerHearts <= 0) nextBtn.textContent = "مشاهده نتیجه نبرد 💀";
+        nextBtn.classList.remove("hidden");
+      }
+    }
 
-      setTimeout(() => {
-        bossIdx++;
-        bossLocked = false;
-        renderChapterBoss();
-      }, 900);
+    function nextBossFightQuestion() {
+      bossIdx++;
+      bossLocked = false;
+      renderChapterBoss();
     }
 
     // =====================================================================
@@ -9507,9 +10623,9 @@
     // =====================================================================
     function getChapterMasteryPercent(chap) {
       const doneG = chap.goftars.filter(g => state.completedGoftars.includes(g.id)).length;
-      const wonB = state.defeatedBosses.includes(chap.id) ? 1 : 0;
+      const clearedStages = getChapterDefeatedBossStages(chap.id).length;
       const qScore = Number(state.chapterQuizScores && state.chapterQuizScores[chap.id]) || 0;
-      const goftarBossPct = ((doneG + wonB) / (chap.goftars.length + 1)) * 70;
+      const goftarBossPct = ((doneG + clearedStages) / (chap.goftars.length + BOSS_STAGES_PER_CHAPTER)) * 70;
       const quizPct = (Math.min(10, qScore) / 10) * 30;
       return Math.min(100, Math.round(goftarBossPct + quizPct));
     }
@@ -9989,7 +11105,7 @@
       document.getElementById("prof-level-info").textContent = `سطح ${level} • لیگ ${league.name}`;
       document.getElementById("stat-xp").textContent = state.xp;
       document.getElementById("stat-accuracy").textContent = `${accuracy}%`;
-      document.getElementById("stat-bosses").textContent = `${state.defeatedBosses.length}/9`;
+      document.getElementById("stat-bosses").textContent = `${getTotalDefeatedBossStagesCount()}/${CHAPTERS_DATA.length * BOSS_STAGES_PER_CHAPTER}`;
       document.getElementById("stat-goftars").textContent = state.completedGoftars.length;
 
       const wrongTotal = Array.isArray(state.wrongQuestions) ? state.wrongQuestions.length : 0;
@@ -10009,19 +11125,21 @@
       }
 
       document.getElementById("prof-boss-badges").innerHTML = CHAPTERS_DATA.map(ch => {
-        const won = state.defeatedBosses.includes(ch.id);
+        const clearedCount = getChapterDefeatedBossStages(ch.id).length;
+        const won = clearedCount >= BOSS_STAGES_PER_CHAPTER || state.defeatedBosses.includes(ch.id);
         return `
-          <div class="p-2.5 rounded-2xl text-center border ${won ? "bg-amber-500/15 border-amber-500/40" : "bg-slate-200/60 dark:bg-slate-900/60 border-slate-300/60 dark:border-slate-800 opacity-55"}">
-            <div class="text-2xl mb-1">${won ? ch.bossIcon : "🔒"}</div>
+          <div onclick="openChapterModal(${ch.id}, 'boss')" class="cursor-pointer p-2.5 rounded-2xl text-center border transition ${won ? "bg-amber-500/15 border-amber-500/40" : clearedCount > 0 ? "bg-rose-500/10 border-rose-500/35" : "bg-slate-200/60 dark:bg-slate-900/60 border-slate-300/60 dark:border-slate-800 opacity-65"}">
+            <div class="text-2xl mb-1">${won ? ch.bossIcon : clearedCount > 0 ? "⚔️" : "🔒"}</div>
             <div class="text-[10px] font-black truncate">${ch.bossBadge}</div>
+            <div class="text-[9px] font-bold ${won ? "text-emerald-400" : "text-rose-400"} mt-0.5">${clearedCount}/۱۰ مرحله</div>
           </div>
         `;
       }).join("");
 
       document.getElementById("prof-chapter-bars").innerHTML = CHAPTERS_DATA.map(ch => {
         const doneG = ch.goftars.filter(g => state.completedGoftars.includes(g.id)).length;
-        const wonB = state.defeatedBosses.includes(ch.id) ? 1 : 0;
-        const pct = Math.round(((doneG + wonB) / (ch.goftars.length + 1)) * 100);
+        const clearedStages = getChapterDefeatedBossStages(ch.id).length;
+        const pct = Math.round(((doneG + clearedStages) / (ch.goftars.length + BOSS_STAGES_PER_CHAPTER)) * 100);
         return `
           <div class="space-y-1">
             <div class="flex justify-between text-xs font-bold">
