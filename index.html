@@ -1407,6 +1407,9 @@
         <!-- Lampshade -->
         <g id="lamp-shade-group">
           <path id="lamp-shade-body" d="M 86 58 L 174 58 L 194 142 L 66 142 Z" fill="url(#lampShadeDark)" stroke="#475569" stroke-width="1.8" stroke-linejoin="round"/>
+          <line x1="104" y1="59" x2="94" y2="141" stroke="rgba(255,255,255,0.08)" stroke-width="1.2"/>
+          <line x1="130" y1="59" x2="130" y2="141" stroke="rgba(255,255,255,0.1)" stroke-width="1.4"/>
+          <line x1="156" y1="59" x2="166" y2="141" stroke="rgba(255,255,255,0.08)" stroke-width="1.2"/>
           <ellipse cx="130" cy="58" rx="44" ry="7" fill="#0f172a" stroke="#475569" stroke-width="1.5"/>
           <ellipse id="lamp-shade-rim" cx="130" cy="142" rx="64" ry="8" fill="none" stroke="#334155" stroke-width="1.5"/>
         </g>
@@ -1681,13 +1684,13 @@
 
         <!-- MIDDLE GLASS ORBITAL ARROWS -->
         <div class="relative z-20 w-full flex items-center justify-between pointer-events-none my-auto">
-          <button id="btn-prev-chapter" type="button" aria-label="فصل قبلی"
+          <button id="btn-prev-chapter" type="button" aria-label="فصل بعدی"
                   class="pointer-events-auto map3d-glass-pill w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center text-white/90 hover:text-white hover:scale-110 active:scale-90 transition">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
             </svg>
           </button>
-          <button id="btn-next-chapter" type="button" aria-label="فصل بعدی"
+          <button id="btn-next-chapter" type="button" aria-label="فصل قبلی"
                   class="pointer-events-auto map3d-glass-pill w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center text-white/90 hover:text-white hover:scale-110 active:scale-90 transition">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
@@ -7271,14 +7274,14 @@
 
     function makeBioProcTex(mode) {
       const c = document.createElement("canvas");
-      c.width = 256; c.height = 256;
+      c.width = 512; c.height = 512;
       const ctx = c.getContext("2d");
       ctx.fillStyle = "#808080";
-      ctx.fillRect(0, 0, 256, 256);
+      ctx.fillRect(0, 0, 512, 512);
       if (mode === "brain") {
         for (let i = 0; i < 46; i++) {
           ctx.beginPath();
-          let x = (i * 37) % 256, y = (i * 53) % 256;
+          let x = (i * 37) % 512, y = (i * 53) % 512;
           ctx.moveTo(x, y);
           for (let s = 0; s < 5; s++) {
             x += Math.sin(i + s) * 26; y += Math.cos(i * 1.3 + s) * 26;
@@ -7288,26 +7291,26 @@
           ctx.lineWidth = 7; ctx.lineCap = "round"; ctx.stroke();
         }
       } else if (mode === "muscle") {
-        for (let y = 0; y < 256; y += 4) {
+        for (let y = 0; y < 512; y += 4) {
           ctx.fillStyle = y % 8 === 0 ? "#dcdcdc" : "#3a3a3a";
-          ctx.fillRect(0, y, 256, 2);
+          ctx.fillRect(0, y, 512, 2);
         }
       } else if (mode === "iris") {
-        ctx.fillStyle = "#064e3b"; ctx.fillRect(0, 0, 256, 256);
+        ctx.fillStyle = "#064e3b"; ctx.fillRect(0, 0, 512, 512);
         for (let i = 0; i < 180; i++) {
           const a = (Math.PI * 2 * i) / 180;
           ctx.beginPath();
-          ctx.moveTo(128 + Math.cos(a) * 34, 128 + Math.sin(a) * 34);
-          ctx.lineTo(128 + Math.cos(a + 0.05) * 124, 128 + Math.sin(a + 0.05) * 124);
-          ctx.strokeStyle = i % 3 === 0 ? "#34d399" : i % 3 === 1 ? "#0284c7" : "#f59e0b";
+          ctx.moveTo(256 + Math.cos(a) * 68, 256 + Math.sin(a) * 68);
+          ctx.lineTo(256 + Math.cos(a + 0.05) * 124, 256 + Math.sin(a + 0.05) * 124);
+          ctx.strokeStyle = i % 3 === 0 ? "#68d399" : i % 3 === 1 ? "#0284c7" : "#f59e0b";
           ctx.lineWidth = 2.2; ctx.stroke();
         }
-        ctx.fillStyle = "#020617"; ctx.beginPath(); ctx.arc(128, 128, 36, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#020617"; ctx.beginPath(); ctx.arc(256, 256, 36, 0, Math.PI * 2); ctx.fill();
       } else if (mode === "sclera") {
-        ctx.fillStyle = "#f8fafc"; ctx.fillRect(0, 0, 256, 256);
+        ctx.fillStyle = "#f8fafc"; ctx.fillRect(0, 0, 512, 512);
         ctx.strokeStyle = "rgba(220, 38, 38, 0.36)"; ctx.lineWidth = 1.2;
         for (let i = 0; i < 24; i++) {
-          let x = Math.random() * 256, y = Math.random() * 256;
+          let x = Math.random() * 512, y = Math.random() * 512;
           ctx.beginPath(); ctx.moveTo(x, y);
           for (let s = 0; s < 5; s++) { x += (Math.random() - 0.5) * 32; y += (Math.random() - 0.5) * 32; ctx.lineTo(x, y); }
           ctx.stroke();
@@ -7315,7 +7318,7 @@
       } else {
         for (let i = 0; i < 320; i++) {
           ctx.fillStyle = i % 2 === 0 ? "rgba(255,255,255,0.24)" : "rgba(0,0,0,0.26)";
-          ctx.beginPath(); ctx.arc(Math.random() * 256, Math.random() * 256, 2 + Math.random() * 6, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(Math.random() * 512, Math.random() * 512, 2 + Math.random() * 6, 0, Math.PI * 2); ctx.fill();
         }
       }
       const tex = new THREE.CanvasTexture(c);
@@ -7359,6 +7362,30 @@
 
             map3dScene = new THREE.Scene();
             map3dScene.fog = new THREE.FogExp2(0x050811, 0.055);
+            try {
+              const envCanvas = document.createElement("canvas");
+              envCanvas.width = 512; envCanvas.height = 256;
+              const eCtx = envCanvas.getContext("2d");
+              const eGrad = eCtx.createLinearGradient(0, 0, 0, 256);
+              eGrad.addColorStop(0, "#e0f2fe");
+              eGrad.addColorStop(0.35, "#38bdf8");
+              eGrad.addColorStop(0.55, "#0f172a");
+              eGrad.addColorStop(1, "#020617");
+              eCtx.fillStyle = eGrad;
+              eCtx.fillRect(0, 0, 512, 256);
+              // Studio softboxes for realistic wet specular highlights
+              eCtx.fillStyle = "rgba(255,255,255,0.92)";
+              eCtx.fillRect(60, 24, 130, 56);
+              eCtx.fillStyle = "rgba(167,243,208,0.65)";
+              eCtx.fillRect(320, 36, 110, 48);
+              eCtx.fillStyle = "rgba(196,181,253,0.45)";
+              eCtx.fillRect(200, 175, 140, 38);
+              const envTex = new THREE.CanvasTexture(envCanvas);
+              envTex.mapping = THREE.EquirectangularReflectionMapping;
+              const pmrem = new THREE.PMREMGenerator(map3dRenderer);
+              map3dScene.environment = pmrem.fromEquirectangular(envTex).texture;
+              pmrem.dispose();
+            } catch (e) {}
             map3dCamera = new THREE.PerspectiveCamera(46, (stageEl.clientWidth || 360) / (stageEl.clientHeight || 460), 0.1, 100);
             map3dCamera.position.set(0, 0.35, 7.2);
             map3dCamera.lookAt(0, 0, 0);
@@ -7368,8 +7395,8 @@
             const keyLight = new THREE.DirectionalLight(0xffffff, 1.55);
             keyLight.position.set(3.5, 5.6, 5.5);
             keyLight.castShadow = true;
-            keyLight.shadow.mapSize.width = 512;
-            keyLight.shadow.mapSize.height = 512;
+            keyLight.shadow.mapSize.width = 1024;
+            keyLight.shadow.mapSize.height = 1024;
             map3dScene.add(keyLight);
 
             // 3D Perspective Holographic Lab Floor + Real-Time Shadow Catcher
@@ -7497,7 +7524,7 @@
               if (chapId === 1) {
                 const bg = new THREE.Group(); bg.rotation.y = -0.35;
                 // Sculpted Cerebral Hemispheres
-                const mat = new THREE.MeshPhysicalMaterial({ color: 0xf4a99c, emissive: 0x312e81, emissiveIntensity: 0.14, roughness: 0.32, clearcoat: 0.65, bumpMap: TEX_BRAIN, bumpScale: 0.11 });
+                const mat = new THREE.MeshPhysicalMaterial({ color: 0xf4a99c, emissive: 0x312e81, emissiveIntensity: 0.14, roughness: 0.32, clearcoat: 0.65, bumpMap: TEX_BRAIN, bumpScale: 0.16 });
                 [-0.36, 0.36].forEach((xOff, idx) => {
                   const geo = new THREE.SphereGeometry(0.68, 36, 30); const pos = geo.attributes.position;
                   for (let i = 0; i < pos.count; i++) {
@@ -7526,7 +7553,24 @@
                   node.position.set(nx, ny, nz); bg.add(node);
                 });
 
-                // Holographic Neural Aura Sphere
+                // Textured Cerebellum (مخچه) & Brainstem (ساقه مغز: پل مغزی و بصل‌النخاع)
+                const cerebMat = new THREE.MeshPhysicalMaterial({ color: 0xe8798a, roughness: 0.36, clearcoat: 0.5, bumpMap: TEX_BRAIN, bumpScale: 0.14 });
+                [-0.22, 0.22].forEach((cx) => {
+                  const cb = new THREE.Mesh(new THREE.SphereGeometry(0.28, 24, 18), cerebMat);
+                  cb.scale.set(1.1, 0.78, 0.92);
+                  cb.position.set(cx, -0.46, -0.34);
+                  bg.add(cb);
+                });
+                const stemMat = new THREE.MeshPhysicalMaterial({ color: 0xfde2e4, roughness: 0.34, clearcoat: 0.45 });
+                const pons = new THREE.Mesh(new THREE.SphereGeometry(0.22, 18, 16), stemMat);
+                pons.scale.set(1.15, 0.95, 1.0);
+                pons.position.set(0, -0.48, 0.02);
+                bg.add(pons);
+                const medulla = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.10, 0.52, 16), stemMat);
+                medulla.position.set(0, -0.78, -0.06);
+                medulla.rotation.x = 0.18;
+                bg.add(medulla);
+                                // Holographic Neural Aura Sphere
                 bg.add(new THREE.Mesh(new THREE.SphereGeometry(1.08, 24, 24), new THREE.MeshBasicMaterial({ color: 0x818cf8, transparent: true, opacity: 0.09, depthWrite: false })));
                 root.add(bg);
               } else if (chapId === 2) {
@@ -7536,6 +7580,13 @@
                 sclera.rotation.x = Math.PI / 2; eyeGroup.add(sclera);
                 const irisGeo = new THREE.CylinderGeometry(0.43, 0.45, 0.03, 44); irisGeo.rotateX(Math.PI / 2);
                 const iris = new THREE.Mesh(irisGeo, new THREE.MeshStandardMaterial({ map: TEX_IRIS, roughness: 0.28 })); iris.position.set(0, 0, 0.92); eyeGroup.add(iris);
+                // Scleral Episcleral Capillaries & Extraocular Muscle Insertion Bands
+                const capMat = new THREE.MeshBasicMaterial({ color: 0xef4444, transparent: true, opacity: 0.42 });
+                [[-0.3, 0.2, -0.82], [0.35, -0.22, -0.80]].forEach(([vx, vy, vz]) => {
+                  const vCurve = new THREE.CatmullRomCurve3([new THREE.Vector3(0, 0, -0.98), new THREE.Vector3(vx, vy, vz), new THREE.Vector3(vx * 1.9, vy * 1.8, -0.45)]);
+                  eyeGroup.add(new THREE.Mesh(new THREE.TubeGeometry(vCurve, 10, 0.012, 5, false), capMat));
+                });
+
                 const pupilGeo = new THREE.CylinderGeometry(0.16, 0.16, 0.015, 32); pupilGeo.rotateX(Math.PI / 2);
                 const pupil = new THREE.Mesh(pupilGeo, new THREE.MeshPhysicalMaterial({ color: 0x020617, roughness: 0.06, clearcoat: 1 })); pupil.position.set(0, 0, 0.938); eyeGroup.add(pupil);
                 const corneaGeo = new THREE.SphereGeometry(0.47, 32, 20, 0, Math.PI * 2, 0, Math.PI * 0.46); corneaGeo.rotateX(Math.PI / 2);
@@ -7599,7 +7650,15 @@
                   const sRing = new THREE.Mesh(new THREE.TorusGeometry(0.32 - Math.abs(sy) * 0.18, 0.014, 8, 32), sarMat);
                   sRing.rotation.x = Math.PI / 2; sRing.position.set(0.24, sy, 0.08); g.add(sRing);
                 });
-                root.add(g);
+                                // Glistening White Tendons (زردپی/تاندون) connecting muscle belly to bone
+                const tendonSheathMat = new THREE.MeshPhysicalMaterial({ color: 0xf8fafc, roughness: 0.22, clearcoat: 0.75 });
+                [0.72, -0.72].forEach((ty) => {
+                  const tend = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.15, 0.34, 14), tendonSheathMat);
+                  tend.position.set(0.12, ty, 0.06);
+                  tend.rotation.z = ty > 0 ? 0.52 : -0.52;
+                  g.add(tend);
+                });
+root.add(g);
               } else if (chapId === 4) {
                 // Trachea Cartilage Rings + Thyroid Cartilage Shield + Butterfly Thyroid + 4 Parathyroids + Hormones
                 const cartMat = new THREE.MeshPhysicalMaterial({ color: 0xe2e8f0, roughness: 0.26, clearcoat: 0.7 });
@@ -7628,6 +7687,16 @@
                 const vMat = new THREE.MeshBasicMaterial({ color: 0xf43f5e, transparent: true, opacity: 0.45 });
                 const vRing = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.016, 8, 48), vMat);
                 vRing.rotation.x = 1.1; vRing.rotation.y = 0.3; root.add(vRing);
+                // Superior & Inferior Thyroid Arteries (رگ‌های خون‌رسان تیروئید)
+                const artMat = new THREE.MeshPhysicalMaterial({ color: 0xdc2626, roughness: 0.28, clearcoat: 0.5 });
+                [-1, 1].forEach((side) => {
+                  const aCurve = new THREE.CatmullRomCurve3([
+                    new THREE.Vector3(side * 0.56, 0.66, -0.15),
+                    new THREE.Vector3(side * 0.44, 0.38, 0.06),
+                    new THREE.Vector3(side * 0.32, 0.12, 0.24)
+                  ]);
+                  root.add(new THREE.Mesh(new THREE.TubeGeometry(aCurve, 14, 0.026, 8, false), artMat));
+                });
                 const hMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
                 [[0.85, 0.45, 0.4], [-0.88, -0.35, 0.45], [0.72, -0.55, -0.35], [-0.78, 0.52, -0.3]].forEach(([hx, hy, hz]) => {
                   const hm = new THREE.Mesh(new THREE.SphereGeometry(0.065, 10, 10), hMat);
@@ -7697,6 +7766,27 @@
                   }
                   vg.position.set(vx, vy, vz);
                   root.add(vg);
+                });
+                // Multi-lobed Neutrophil Nucleus inside translucent WBC + 3D Y-shaped Antibodies
+                const lobeMat = new THREE.MeshPhysicalMaterial({ color: 0x6d28d9, emissive: 0x4c1d95, emissiveIntensity: 0.4, roughness: 0.25 });
+                [[-0.22, 0.14, 0.05], [0.02, -0.16, 0.12], [0.24, 0.10, -0.06]].forEach(([lx, ly, lz]) => {
+                  const lobe = new THREE.Mesh(new THREE.SphereGeometry(0.18, 14, 14), lobeMat);
+                  lobe.scale.set(1.1, 0.85, 0.9);
+                  lobe.position.set(lx, ly, lz);
+                  root.add(lobe);
+                });
+                const abMat = new THREE.MeshPhysicalMaterial({ color: 0x34d399, emissive: 0x059669, emissiveIntensity: 0.35, roughness: 0.2 });
+                [[0.95, 0.55, 0.2], [-0.95, -0.45, 0.25]].forEach(([ax, ay, az], ai) => {
+                  const ab = new THREE.Group();
+                  const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.18, 8), abMat);
+                  const armL = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.15, 8), abMat);
+                  armL.position.set(-0.06, 0.12, 0); armL.rotation.z = 0.55;
+                  const armR = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.15, 8), abMat);
+                  armR.position.set(0.06, 0.12, 0); armR.rotation.z = -0.55;
+                  ab.add(stem, armL, armR);
+                  ab.position.set(ax, ay, az);
+                  ab.rotation.z = ai === 0 ? -0.6 : 0.8;
+                  root.add(ab);
                 });
               } else if (chapId === 6) {
                 // Translucent glowing cell membrane & inner nuclear aura
@@ -7801,6 +7891,26 @@
                   ves.position.set(vx, vy, vz);
                   root.add(ves);
                 });
+                // Polar Centrosomes (سانتریول‌ها) & Mitotic Spindle Fibers (رشته‌های دوک تقسیم)
+                {
+                  const centTipMat = new THREE.MeshPhysicalMaterial({ color: 0xfbbf24, emissive: 0xb45309, emissiveIntensity: 0.4, roughness: 0.25 });
+                  const spindFibMat = new THREE.MeshBasicMaterial({ color: 0xe9d5ff, transparent: true, opacity: 0.42 });
+                  [-0.86, 0.86].forEach((py) => {
+                    const c1 = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.14, 10), centTipMat);
+                    c1.position.set(0, py, 0);
+                    const c2 = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.14, 10), centTipMat);
+                    c2.rotation.z = Math.PI / 2; c2.position.set(0.06, py, 0);
+                    root.add(c1, c2);
+                    for (let fi = -2; fi <= 2; fi++) {
+                      const fCurve = new THREE.CatmullRomCurve3([
+                        new THREE.Vector3(0, py, 0),
+                        new THREE.Vector3(fi * 0.24, py * 0.45, Math.sin(fi) * 0.22),
+                        new THREE.Vector3(fi * 0.20, 0, Math.sin(fi) * 0.16)
+                      ]);
+                      root.add(new THREE.Mesh(new THREE.TubeGeometry(fCurve, 12, 0.011, 5, false), spindFibMat));
+                    }
+                  });
+                }
               } else if (chapId === 7) {
                 // Translucent Iridescent Zona Pellucida / Outer Blastocyst Membrane
                 root.add(new THREE.Mesh(
@@ -7845,9 +7955,7 @@
                   const cell = new THREE.Mesh(new THREE.SphereGeometry(0.145, 14, 14), tMat);
                   cell.position.set(tx, ty, tz);
                   root.add(cell);
-                  const nuc = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 8), tNucMat);
-                  nuc.position.set(tx, ty, tz);
-                  root.add(nuc);
+
                 }
 
                 // 3D Inner Cell Mass (Embryoblast Stem Cells clustered at upper-left pole)
@@ -7869,6 +7977,77 @@
                   c.position.set(ix, iy, iz);
                   root.add(c);
                 });
+
+                                // Corona Radiata Cumulus Cells around Zona Pellucida
+                {
+                  const corMat = new THREE.MeshPhysicalMaterial({ color: 0xf9a8d4, emissive: 0x9d174d, emissiveIntensity: 0.25, transparent: true, opacity: 0.62, roughness: 0.25, clearcoat: 0.85 });
+                  for (let ci = 0; ci < 22; ci++) {
+                    const phi = Math.acos(1 - (2 * (ci + 0.5)) / 22);
+                    const theta = Math.PI * (1 + Math.sqrt(5)) * ci;
+                    const r = 1.12;
+                    const cc = new THREE.Mesh(new THREE.SphereGeometry(0.085, 10, 10), corMat);
+                    cc.position.set(Math.sin(phi) * Math.cos(theta) * r, Math.cos(phi) * r, Math.sin(phi) * Math.sin(theta) * r);
+                    root.add(cc);
+                  }
+                }
+                // 7 Realistic 3D Sperm Cells Orbiting the Ovum / Blastocyst
+                const spermHeadMat = new THREE.MeshPhysicalMaterial({ color: 0xe0f2fe, emissive: 0x0284c7, emissiveIntensity: 0.35, roughness: 0.15, clearcoat: 0.9 });
+                const spermAcroMat = new THREE.MeshPhysicalMaterial({ color: 0x34d399, emissive: 0x059669, emissiveIntensity: 0.45, roughness: 0.2 });
+                const spermMidMat = new THREE.MeshStandardMaterial({ color: 0xfbbf24, emissive: 0xb45309, emissiveIntensity: 0.3, roughness: 0.35 });
+                const spermTailMat = new THREE.MeshBasicMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.88 });
+                const tailCurve = new THREE.CatmullRomCurve3([
+                  new THREE.Vector3(0, 0, -0.14),
+                  new THREE.Vector3(0.035, 0.015, -0.26),
+                  new THREE.Vector3(-0.04, -0.015, -0.40),
+                  new THREE.Vector3(0.03, 0.01, -0.54),
+                  new THREE.Vector3(-0.02, 0, -0.66)
+                ]);
+                const spermTailGeo = new THREE.TubeGeometry(tailCurve, 18, 0.014, 6, false);
+
+                const spermOrbiters = [];
+                for (let s = 0; s < 7; s++) {
+                  const orbitPivot = new THREE.Group();
+                  orbitPivot.rotation.set(
+                    (s % 3 - 1) * 0.52 + (Math.random() - 0.5) * 0.25,
+                    (s * Math.PI * 2) / 7,
+                    (s % 2 === 0 ? 1 : -1) * (0.28 + (s * 0.08))
+                  );
+
+                  const sperm = new THREE.Group();
+                  // Head (elongated sphere along +Z)
+                  const head = new THREE.Mesh(new THREE.SphereGeometry(0.068, 12, 12), spermHeadMat);
+                  head.scale.set(0.78, 0.62, 1.38);
+                  sperm.add(head);
+
+                  // Acrosome cap at front (+Z)
+                  const acro = new THREE.Mesh(new THREE.SphereGeometry(0.052, 10, 10), spermAcroMat);
+                  acro.scale.set(0.75, 0.58, 1.15);
+                  acro.position.set(0, 0, 0.048);
+                  sperm.add(acro);
+
+                  // Mitochondrial midpiece
+                  const mid = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.022, 0.11, 8), spermMidMat);
+                  mid.rotation.x = Math.PI / 2;
+                  mid.position.set(0, 0, -0.105);
+                  sperm.add(mid);
+
+                  // Wiggling flagellum tail
+                  const tail = new THREE.Mesh(spermTailGeo, spermTailMat);
+                  sperm.add(tail);
+
+                  const rad = 1.28 + (s % 3) * 0.12;
+                  sperm.userData = {
+                    rad,
+                    angle: (s * Math.PI * 2) / 7,
+                    speed: 0.9 + (s % 4) * 0.22,
+                    phase: s * 1.15,
+                    tail
+                  };
+                  orbitPivot.add(sperm);
+                  root.add(orbitPivot);
+                  spermOrbiters.push(sperm);
+                }
+                root.userData.spermOrbiters = spermOrbiters;
               } else if (chapId === 8) {
                 // Pedicel (دمگل) + Swollen Receptacle (نهنج)
                 const stemMat = new THREE.MeshPhysicalMaterial({ color: 0x16a34a, roughness: 0.38, clearcoat: 0.35 });
@@ -7967,6 +8146,16 @@
                 soil.scale.set(1.28, 0.34, 1.18);
                 soil.position.set(-0.08, -0.68, 0);
                 root.add(soil);
+                // Realistic Branching 3D Roots penetrating soil
+                const rootMat = new THREE.MeshStandardMaterial({ color: 0xd6b48a, roughness: 0.72 });
+                [[-0.16, -0.78, 0.18], [0.14, -0.80, -0.14], [-0.04, -0.86, -0.22], [0.22, -0.76, 0.14]].forEach(([rx, ry, rz]) => {
+                  const rCurve = new THREE.CatmullRomCurve3([
+                    new THREE.Vector3(-0.06, -0.52, 0),
+                    new THREE.Vector3(rx * 0.6, (ry - 0.52) * 0.5, rz * 0.6),
+                    new THREE.Vector3(rx, ry, rz)
+                  ]);
+                  root.add(new THREE.Mesh(new THREE.TubeGeometry(rCurve, 10, 0.028, 7, false), rootMat));
+                });
 
                 const mossMat = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.75 });
                 [[-0.32, -0.46, 0.18, 0.24], [0.16, -0.47, -0.15, 0.22], [-0.08, -0.45, 0.28, 0.18]].forEach(([mx, my, mz, mr]) => {
@@ -8125,6 +8314,25 @@
                 model.position.z = z - 0.55;
                 model.position.y = (1 - depth) * 0.32 + Math.sin(t * 2.1 + idx) * 0.06;
                 model.scale.setScalar(0.24 + Math.pow(depth, 1.7) * 0.48);
+                if (model.userData && model.userData.spermOrbiters) {
+                  model.userData.spermOrbiters.forEach(sp => {
+                    const u = sp.userData;
+                    const a = t * u.speed + u.angle;
+                    const x = Math.cos(a) * u.rad;
+                    const z = Math.sin(a) * u.rad;
+                    const y = Math.sin(a * 2 + u.phase) * 0.12;
+                    sp.position.set(x, y, z);
+                    // Point head along tangent of orbit
+                    const nextA = a + 0.05;
+                    sp.lookAt(
+                      model.localToWorld ? sp.parent.localToWorld(new THREE.Vector3(Math.cos(nextA) * u.rad, Math.sin(nextA * 2 + u.phase) * 0.12, Math.sin(nextA) * u.rad)) : new THREE.Vector3(Math.cos(nextA) * u.rad, y, Math.sin(nextA) * u.rad)
+                    );
+                    if (u.tail) {
+                      u.tail.rotation.y = Math.sin(t * 14 + u.phase) * 0.28;
+                      u.tail.rotation.x = Math.cos(t * 11 + u.phase) * 0.14;
+                    }
+                  });
+                }
                 if (depth > 0.92) {
                   if (!window._bs3dIsDragging) {
                     window._bs3dManualRotY = (window._bs3dManualRotY || 0) + (window._bs3dVelY || 0);
@@ -8300,8 +8508,8 @@
         const chap = CHAPTERS_DATA[map3dActiveIdx];
         if (chap) openChapterModal(chap.id);
       });
-      document.getElementById("btn-next-chapter")?.addEventListener("click", () => selectMap3DChapter(map3dActiveIdx + 1));
-      document.getElementById("btn-prev-chapter")?.addEventListener("click", () => selectMap3DChapter(map3dActiveIdx - 1));
+      document.getElementById("btn-next-chapter")?.addEventListener("click", () => selectMap3DChapter(map3dActiveIdx - 1));
+      document.getElementById("btn-prev-chapter")?.addEventListener("click", () => selectMap3DChapter(map3dActiveIdx + 1));
       document.getElementById("btn-next-goftar-row")?.addEventListener("click", () => {
         const chap = CHAPTERS_DATA[map3dActiveIdx];
         if (!chap) return;
@@ -16123,94 +16331,245 @@
         {
           id: "neuron",
           ch: 1,
-          title: "ساختار نورون (فصل ۱)",
-          viewBox: "0 0 360 200",
+          title: "ساختار آناتومیک نورون حرکتی (فصل ۱)",
+          viewBox: "0 0 400 220",
           svgContent: `
-            <rect x="0" y="0" width="360" height="200" rx="18" fill="#0b1324"/>
-            <!-- Dendrites -->
-            <path d="M 85 100 L 42 62 M 85 100 L 34 100 M 85 100 L 45 138 M 58 78 L 35 76" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
-            <!-- Soma -->
-            <circle cx="95" cy="100" r="28" fill="#1e3a8a" stroke="#60a5fa" stroke-width="3"/>
-            <circle cx="95" cy="100" r="10" fill="#a855f7" stroke="#e9d5ff" stroke-width="2"/>
-            <!-- Axon -->
-            <line x1="123" y1="100" x2="295" y2="100" stroke="#fbbf24" stroke-width="5"/>
-            <!-- Myelin sheaths -->
-            <rect x="136" y="88" width="40" height="24" rx="10" fill="#10b981" opacity="0.88" stroke="#6ee7b7" stroke-width="1.5"/>
-            <rect x="188" y="88" width="40" height="24" rx="10" fill="#10b981" opacity="0.88" stroke="#6ee7b7" stroke-width="1.5"/>
-            <rect x="240" y="88" width="40" height="24" rx="10" fill="#10b981" opacity="0.88" stroke="#6ee7b7" stroke-width="1.5"/>
-            <!-- Axon Terminals -->
-            <path d="M 295 100 L 330 72 M 295 100 L 334 100 M 295 100 L 330 128" stroke="#f472b6" stroke-width="3.5" stroke-linecap="round"/>
-            <circle cx="332" cy="72" r="5" fill="#f472b6"/><circle cx="336" cy="100" r="5" fill="#f472b6"/><circle cx="332" cy="128" r="5" fill="#f472b6"/>
+            <defs>
+              <radialGradient id="neuBg" cx="50%" cy="50%" r="65%">
+                <stop offset="0%" stop-color="#0f1b33"/><stop offset="100%" stop-color="#060b16"/>
+              </radialGradient>
+              <radialGradient id="somaGrad" cx="40%" cy="35%" r="65%">
+                <stop offset="0%" stop-color="#60a5fa"/><stop offset="55%" stop-color="#2563eb"/><stop offset="100%" stop-color="#1e3a8a"/>
+              </radialGradient>
+              <radialGradient id="nucGrad" cx="35%" cy="35%" r="65%">
+                <stop offset="0%" stop-color="#e9d5ff"/><stop offset="50%" stop-color="#9333ea"/><stop offset="100%" stop-color="#4c1d95"/>
+              </radialGradient>
+              <linearGradient id="myelinGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#a7f3d0"/><stop offset="45%" stop-color="#10b981"/><stop offset="100%" stop-color="#065f46"/>
+              </linearGradient>
+              <linearGradient id="axonGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#fde68a"/><stop offset="100%" stop-color="#d97706"/>
+              </linearGradient>
+            </defs>
+            <rect x="0" y="0" width="400" height="220" rx="18" fill="url(#neuBg)"/>
+            <!-- Organic branching dendrites -->
+            <g fill="none" stroke="#38bdf8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M 88 94 Q 65 76 48 56 Q 38 45 26 42 M 48 56 Q 44 38 46 26 M 65 76 Q 42 78 24 72" stroke-width="3.2"/>
+              <path d="M 80 110 Q 52 110 30 108 M 52 110 Q 34 98 20 92 M 52 110 Q 35 122 22 128" stroke-width="3.4"/>
+              <path d="M 88 126 Q 66 146 46 168 Q 34 180 22 184 M 66 146 Q 48 152 32 152 M 56 158 Q 56 178 52 192" stroke-width="3.2"/>
+              <path d="M 102 82 Q 96 58 84 40 M 96 58 Q 108 42 114 28" stroke-width="2.6"/>
+              <path d="M 102 138 Q 98 164 88 182 M 98 164 Q 112 178 120 190" stroke-width="2.6"/>
+            </g>
+            <!-- Star-shaped Soma (Cell body) -->
+            <path d="M 86 92 Q 98 86 105 78 Q 114 90 128 98 Q 140 104 146 107 L 146 113 Q 136 118 126 124 Q 112 132 104 142 Q 96 132 85 128 Q 76 116 74 110 Q 78 100 86 92 Z" fill="url(#somaGrad)" stroke="#93c5fd" stroke-width="1.6"/>
+            <!-- Organelles (Nissl / mitochondria hints) -->
+            <ellipse cx="88" cy="116" rx="4" ry="2" fill="#93c5fd" opacity="0.45"/>
+            <ellipse cx="116" cy="96" rx="3.5" ry="1.8" fill="#93c5fd" opacity="0.45"/>
+            <!-- Nucleus & Nucleolus -->
+            <circle cx="101" cy="110" r="13" fill="url(#nucGrad)" stroke="#d8b4fe" stroke-width="1.4"/>
+            <circle cx="103" cy="108" r="4.5" fill="#fae8ff" opacity="0.85"/>
+            <!-- Axon core -->
+            <path d="M 144 107 L 332 107 L 332 113 L 144 113 Z" fill="url(#axonGrad)"/>
+            <!-- Schwann cell Myelin sheaths with realistic nuclei -->
+            <rect x="155" y="95" width="44" height="30" rx="13" fill="url(#myelinGrad)" stroke="#6ee7b7" stroke-width="1.3"/>
+            <ellipse cx="177" cy="99" rx="6" ry="2.5" fill="#064e3b" opacity="0.7"/>
+            <rect x="210" y="95" width="44" height="30" rx="13" fill="url(#myelinGrad)" stroke="#6ee7b7" stroke-width="1.3"/>
+            <ellipse cx="232" cy="99" rx="6" ry="2.5" fill="#064e3b" opacity="0.7"/>
+            <rect x="265" y="95" width="44" height="30" rx="13" fill="url(#myelinGrad)" stroke="#6ee7b7" stroke-width="1.3"/>
+            <ellipse cx="287" cy="99" rx="6" ry="2.5" fill="#064e3b" opacity="0.7"/>
+            <!-- Synaptic Terminals & Boutons -->
+            <g stroke="#f472b6" stroke-width="2.8" fill="none" stroke-linecap="round">
+              <path d="M 330 109 Q 350 94 368 78"/>
+              <path d="M 330 110 Q 354 110 374 110"/>
+              <path d="M 330 111 Q 350 126 368 142"/>
+              <path d="M 346 96 Q 356 84 362 64"/>
+              <path d="M 346 124 Q 356 136 362 156"/>
+            </g>
+            <g fill="#f472b6" stroke="#fbcfe8" stroke-width="1">
+              <circle cx="370" cy="77" r="4.5"/><circle cx="376" cy="110" r="4.5"/><circle cx="370" cy="143" r="4.5"/>
+              <circle cx="363" cy="63" r="4"/><circle cx="363" cy="157" r="4"/>
+            </g>
           `,
           spots: [
-            { id: "dendrite", label: "دندریت (دارینه) — دریافت‌کننده پیام", x: 46, y: 74 },
-            { id: "nucleus", label: "هسته در جسم یاخته‌ای", x: 95, y: 100 },
-            { id: "myelin", label: "غلاف میلین (عایق‌بندی آکسون)", x: 156, y: 100 },
-            { id: "ranvier", label: "گره رانویه (محل هدایت جهشی)", x: 182, y: 100 },
-            { id: "terminal", label: "پایانه آکسون (انتقال سیناپسی)", x: 325, y: 100 }
+            { id: "dendrite", label: "دندریت (دارینه) — دریافت‌کننده پیام عصبی", x: 46, y: 74 },
+            { id: "nucleus", label: "هسته و هستک در جسم یاخته‌ای", x: 101, y: 110 },
+            { id: "myelin", label: "غلاف میلین (یاخته پشتیبان / شوان)", x: 177, y: 110 },
+            { id: "ranvier", label: "گره رانویه (محل هدایت جهشی پیام)", x: 204, y: 110 },
+            { id: "terminal", label: "پایانه آکسون و دکمه‌های سیناپسی", x: 368, y: 110 }
           ]
         },
         {
           id: "eye",
           ch: 2,
-          title: "ساختار کره چشم انسان (فصل ۲)",
-          viewBox: "0 0 360 200",
+          title: "برش افقی کره چشم انسان (فصل ۲)",
+          viewBox: "0 0 400 220",
           svgContent: `
-            <rect x="0" y="0" width="360" height="200" rx="18" fill="#0b1324"/>
+            <defs>
+              <radialGradient id="vitreousGrad" cx="48%" cy="50%" r="55%">
+                <stop offset="0%" stop-color="#1e293b"/><stop offset="80%" stop-color="#0f172a"/><stop offset="100%" stop-color="#090f1d"/>
+              </radialGradient>
+              <radialGradient id="lensGrad" cx="35%" cy="40%" r="65%">
+                <stop offset="0%" stop-color="#e0f2fe" stop-opacity="0.9"/><stop offset="60%" stop-color="#38bdf8" stop-opacity="0.55"/><stop offset="100%" stop-color="#0284c7" stop-opacity="0.7"/>
+              </radialGradient>
+              <linearGradient id="scleraGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#f8fafc"/><stop offset="100%" stop-color="#cbd5e1"/>
+              </linearGradient>
+            </defs>
+            <rect x="0" y="0" width="400" height="220" rx="18" fill="#060b16"/>
+            <!-- Optic Nerve Trunk -->
+            <path d="M 255 112 Q 296 122 355 130 L 355 150 Q 296 142 252 132 Z" fill="#fef08a" opacity="0.88" stroke="#eab308" stroke-width="1.5"/>
+            <path d="M 262 120 Q 305 129 352 137" stroke="#ca8a04" stroke-width="1.2" fill="none"/>
+            <path d="M 260 126 Q 305 135 352 143" stroke="#ca8a04" stroke-width="1.2" fill="none"/>
             <!-- Outer Sclera -->
-            <circle cx="170" cy="100" r="76" fill="#1e293b" stroke="#e2e8f0" stroke-width="5"/>
-            <!-- Retina inner -->
-            <path d="M 122 42 A 68 68 0 1 1 122 158" fill="none" stroke="#f59e0b" stroke-width="4"/>
-            <!-- Cornea -->
-            <path d="M 104 62 Q 74 100 104 138" fill="rgba(56,189,248,0.22)" stroke="#38bdf8" stroke-width="4"/>
+            <path d="M 122 44 A 82 82 0 1 1 122 176 Q 94 148 94 110 Q 94 72 122 44 Z" fill="url(#vitreousGrad)" stroke="url(#scleraGrad)" stroke-width="6"/>
+            <!-- Choroid (middle vascular dark red layer) -->
+            <path d="M 125 49 A 76 76 0 1 1 125 171" fill="none" stroke="#991b1b" stroke-width="4.5"/>
+            <!-- Retina (inner amber neural layer) -->
+            <path d="M 130 55 A 70 70 0 1 1 130 165" fill="none" stroke="#f59e0b" stroke-width="3.2"/>
+            <!-- Retinal blood vessels -->
+            <path d="M 252 122 Q 225 100 196 84 M 252 122 Q 226 140 198 156" stroke="#ef4444" stroke-width="1.1" fill="none" opacity="0.65"/>
+            <!-- Cornea bulge -->
+            <path d="M 122 46 Q 76 110 122 174" fill="rgba(56,189,248,0.16)" stroke="#7dd3fc" stroke-width="3.5"/>
+            <!-- Ciliary body & Suspensory ligaments -->
+            <path d="M 122 49 Q 134 62 126 72" stroke="#b91c1c" stroke-width="5" stroke-linecap="round"/>
+            <path d="M 122 171 Q 134 158 126 148" stroke="#b91c1c" stroke-width="5" stroke-linecap="round"/>
+            <line x1="128" y1="70" x2="136" y2="82" stroke="#cbd5e1" stroke-width="1.2"/>
+            <line x1="128" y1="150" x2="136" y2="138" stroke="#cbd5e1" stroke-width="1.2"/>
             <!-- Iris -->
-            <line x1="112" y1="62" x2="112" y2="86" stroke="#10b981" stroke-width="6" stroke-linecap="round"/>
-            <line x1="112" y1="114" x2="112" y2="138" stroke="#10b981" stroke-width="6" stroke-linecap="round"/>
-            <!-- Lens -->
-            <ellipse cx="128" cy="100" rx="10" ry="26" fill="rgba(165,243,252,0.55)" stroke="#67e8f9" stroke-width="2.5"/>
-            <!-- Optic nerve -->
-            <path d="M 244 108 L 315 118 M 244 122 L 315 132" stroke="#facc15" stroke-width="7" stroke-linecap="round"/>
+            <path d="M 120 62 L 122 92" stroke="#10b981" stroke-width="6.5" stroke-linecap="round"/>
+            <path d="M 120 158 L 122 128" stroke="#10b981" stroke-width="6.5" stroke-linecap="round"/>
+            <!-- Biconvex Lens -->
+            <ellipse cx="138" cy="110" rx="11" ry="29" fill="url(#lensGrad)" stroke="#bae6fd" stroke-width="1.8"/>
+            <!-- Fovea (Yellow Spot) -->
+            <circle cx="256" cy="98" r="4.5" fill="#fde047" opacity="0.9"/>
           `,
           spots: [
-            { id: "cornea", label: "قرنیه (اولین بخش همگراکننده نور)", x: 90, y: 100 },
-            { id: "iris", label: "عنبیه (تنظیم قطر مردمک)", x: 112, y: 74 },
-            { id: "lens", label: "عدسی چشم (تطابق برای دید دور و نزدیک)", x: 128, y: 100 },
-            { id: "retina", label: "شبکیه (دارای گیرنده‌های مخروطی و استوانه‌ای)", x: 230, y: 72 },
-            { id: "optic", label: "عصب بینایی و نقطه کور", x: 266, y: 120 }
+            { id: "cornea", label: "قرنیه (بخش شفاف جلوی صلبیه)", x: 98, y: 110 },
+            { id: "iris", label: "عنبیه و مردمک (تنظیم نور ورودی)", x: 121, y: 78 },
+            { id: "lens", label: "عدسی محدب‌الطرفین (تطابق دید)", x: 138, y: 110 },
+            { id: "retina", label: "شبکیه (لایه درونی و لکه زرد)", x: 245, y: 80 },
+            { id: "optic", label: "نقطه کور و عصب بینایی", x: 274, y: 128 }
+          ]
+        },
+        {
+          id: "ear",
+          ch: 2,
+          title: "ساختار گوش میانی و درونی (فصل ۲)",
+          viewBox: "0 0 400 220",
+          svgContent: `
+            <rect x="0" y="0" width="400" height="220" rx="18" fill="#060b16"/>
+            <!-- Pinna & Outer Ear Canal -->
+            <path d="M 38 66 Q 16 106 42 152 Q 56 164 68 148 Q 52 126 56 106 Q 60 88 76 76 Q 64 56 38 66 Z" fill="#f59e0b" opacity="0.28" stroke="#fbbf24" stroke-width="2.2"/>
+            <path d="M 62 98 L 146 102 L 146 124 L 62 122 Z" fill="#1e293b" stroke="#64748b" stroke-width="1.8"/>
+            <!-- Eardrum (Tympanic membrane) -->
+            <ellipse cx="150" cy="113" rx="6" ry="18" transform="rotate(-12 150 113)" fill="rgba(56,189,248,0.45)" stroke="#38bdf8" stroke-width="2.2"/>
+            <!-- Ossicles (Malleus, Incus, Stapes) -->
+            <path d="M 152 108 L 170 92 L 182 104 L 204 106" fill="none" stroke="#e2e8f0" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <ellipse cx="206" cy="106" rx="3" ry="6" fill="#cbd5e1"/>
+            <!-- Eustachian tube -->
+            <path d="M 164 134 Q 186 168 214 192" stroke="#94a3b8" stroke-width="6" stroke-linecap="round" opacity="0.5"/>
+            <!-- Semicircular canals (Balance) -->
+            <g fill="none" stroke="#a855f7" stroke-width="4.5" stroke-linecap="round">
+              <path d="M 218 96 Q 214 48 246 56 Q 268 62 254 96"/>
+              <path d="M 226 90 Q 246 38 272 56 Q 284 72 262 96"/>
+              <path d="M 214 104 Q 238 82 264 98"/>
+            </g>
+            <!-- Spiral Cochlea (Hearing) -->
+            <path d="M 254 114 C 282 96, 326 106, 324 136 C 322 162, 286 168, 272 148 C 262 134, 276 116, 294 122 C 306 126, 304 144, 290 142" fill="none" stroke="#10b981" stroke-width="7.5" stroke-linecap="round"/>
+            <!-- Auditory nerve -->
+            <path d="M 316 116 L 374 104" stroke="#facc15" stroke-width="6" stroke-linecap="round"/>
+          `,
+          spots: [
+            { id: "eardrum", label: "پرده صماخ (مرز گوش بیرونی و میانی)", x: 150, y: 113 },
+            { id: "ossicles", label: "استخوانچه‌های چکشی، سندانی و رکابی", x: 176, y: 98 },
+            { id: "semicircular", label: "مجاری نیم‌دایره (حفظ تعادل چرخشی)", x: 248, y: 58 },
+            { id: "cochlea", label: "حلزون گوش (گیرنده‌های شنوایی / کورتی)", x: 294, y: 136 },
+            { id: "eustachian", label: "شیپور استاش (تنظیم فشار هوا)", x: 190, y: 164 }
+          ]
+        },
+        {
+          id: "sperm",
+          ch: 7,
+          title: "ساختار زامه (اسپرم) بالغ (فصل ۷)",
+          viewBox: "0 0 400 220",
+          svgContent: `
+            <defs>
+              <linearGradient id="spermHead" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#93c5fd"/><stop offset="100%" stop-color="#1d4ed8"/>
+              </linearGradient>
+            </defs>
+            <rect x="0" y="0" width="400" height="220" rx="18" fill="#060b16"/>
+            <!-- Flagellum (Tail) -->
+            <path d="M 192 110 Q 232 82 268 112 T 340 108 Q 362 104 378 116" fill="none" stroke="#38bdf8" stroke-width="4.5" stroke-linecap="round"/>
+            <!-- Midpiece (Mitochondrial spiral) -->
+            <rect x="128" y="99" width="64" height="22" rx="10" fill="#1e293b" stroke="#fbbf24" stroke-width="2"/>
+            <g stroke="#f59e0b" stroke-width="2.8" fill="none">
+              <path d="M 136 101 Q 142 110 136 119"/>
+              <path d="M 148 101 Q 154 110 148 119"/>
+              <path d="M 160 101 Q 166 110 160 119"/>
+              <path d="M 172 101 Q 178 110 172 119"/>
+              <path d="M 184 101 Q 190 110 184 119"/>
+            </g>
+            <!-- Neck / Centriole -->
+            <rect x="116" y="103" width="14" height="14" rx="4" fill="#a855f7"/>
+            <!-- Head -->
+            <ellipse cx="84" cy="110" rx="34" ry="20" fill="url(#spermHead)" stroke="#bfdbfe" stroke-width="2"/>
+            <!-- Nucleus inside head -->
+            <ellipse cx="90" cy="110" rx="20" ry="13" fill="#4c1d95" stroke="#c4b5fd" stroke-width="1.5"/>
+            <!-- Acrosome cap -->
+            <path d="M 52 110 Q 54 92 78 90 Q 64 110 78 130 Q 54 128 52 110 Z" fill="#10b981" opacity="0.92" stroke="#6ee7b7" stroke-width="1.5"/>
+          `,
+          spots: [
+            { id: "acrosome", label: "آکروزوم (کیسه آنزیمی سر برای نفوذ به تخمک)", x: 60, y: 110 },
+            { id: "nucleus", label: "هسته هاپلوئید (n) درون سر", x: 92, y: 110 },
+            { id: "neck", label: "گردن (دارای سانتریول‌ها)", x: 122, y: 110 },
+            { id: "midpiece", label: "تنه (مارپیچ میتوکندری برای تولید ATP)", x: 160, y: 110 },
+            { id: "tail", label: "دم یا تاژک (عامل حرکت زامه)", x: 292, y: 112 }
           ]
         },
         {
           id: "flower",
           ch: 8,
-          title: "اجزای گل کامل نهان‌دانگان (فصل ۸)",
-          viewBox: "0 0 360 200",
+          title: "ساختار گل کامل نهان‌دانگان (فصل ۸)",
+          viewBox: "0 0 400 220",
           svgContent: `
-            <rect x="0" y="0" width="360" height="200" rx="18" fill="#0b1324"/>
+            <defs>
+              <linearGradient id="petalGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#f472b6"/><stop offset="100%" stop-color="#be185d"/>
+              </linearGradient>
+              <linearGradient id="ovaryGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#fef08a"/><stop offset="100%" stop-color="#ca8a04"/>
+              </linearGradient>
+            </defs>
+            <rect x="0" y="0" width="400" height="220" rx="18" fill="#060b16"/>
             <!-- Stem & Receptacle -->
-            <rect x="174" y="148" width="12" height="44" rx="4" fill="#15803d"/>
-            <ellipse cx="180" cy="146" rx="26" ry="12" fill="#22c55e"/>
+            <rect x="193" y="164" width="14" height="48" rx="4" fill="#15803d"/>
+            <path d="M 166 158 Q 200 176 234 158 Q 222 144 200 146 Q 178 144 166 158 Z" fill="#22c55e" stroke="#4ade80" stroke-width="1.5"/>
             <!-- Sepals -->
-            <path d="M 154 146 Q 124 148 118 134 Q 140 132 162 140 Z" fill="#16a34a"/>
-            <path d="M 206 146 Q 236 148 242 134 Q 220 132 198 140 Z" fill="#16a34a"/>
-            <!-- Petals -->
-            <path d="M 162 138 Q 95 90 125 42 Q 160 56 170 124 Z" fill="#ec4899" opacity="0.78"/>
-            <path d="M 198 138 Q 265 90 235 42 Q 200 56 190 124 Z" fill="#ec4899" opacity="0.78"/>
-            <!-- Pistil (Carpel) -->
-            <ellipse cx="180" cy="122" rx="18" ry="22" fill="#fde047" stroke="#eab308" stroke-width="2.5"/>
-            <rect x="175" y="54" width="10" height="50" fill="#fef08a"/>
-            <ellipse cx="180" cy="50" rx="14" ry="7" fill="#f59e0b"/>
-            <!-- Stamens -->
-            <line x1="154" y1="132" x2="142" y2="76" stroke="#cbd5e1" stroke-width="3"/>
-            <ellipse cx="142" cy="72" rx="8" ry="5" fill="#fb923c"/>
-            <line x1="206" y1="132" x2="218" y2="76" stroke="#cbd5e1" stroke-width="3"/>
-            <ellipse cx="218" cy="72" rx="8" ry="5" fill="#fb923c"/>
+            <path d="M 168 156 Q 124 164 112 144 Q 144 136 174 148 Z" fill="#16a34a" stroke="#4ade80" stroke-width="1.4"/>
+            <path d="M 232 156 Q 276 164 288 144 Q 256 136 226 148 Z" fill="#16a34a" stroke="#4ade80" stroke-width="1.4"/>
+            <!-- Layered Petals -->
+            <path d="M 178 148 Q 92 98 122 36 Q 166 42 186 132 Z" fill="url(#petalGrad)" opacity="0.86" stroke="#fbcfe8" stroke-width="1.4"/>
+            <path d="M 222 148 Q 308 98 278 36 Q 234 42 214 132 Z" fill="url(#petalGrad)" opacity="0.86" stroke="#fbcfe8" stroke-width="1.4"/>
+            <!-- Pistil (Ovary + Ovules + Style + Stigma) -->
+            <path d="M 178 134 C 174 106, 192 98, 194 56 L 206 56 C 208 98, 226 106, 222 134 C 218 152, 182 152, 178 134 Z" fill="url(#ovaryGrad)" stroke="#fde047" stroke-width="2"/>
+            <!-- Ovules inside ovary -->
+            <ellipse cx="193" cy="128" rx="5" ry="7" fill="#fffbeb" stroke="#d97706" stroke-width="1.2"/>
+            <ellipse cx="207" cy="128" rx="5" ry="7" fill="#fffbeb" stroke="#d97706" stroke-width="1.2"/>
+            <!-- Stigma -->
+            <path d="M 184 52 Q 192 42 200 48 Q 208 42 216 52 Q 208 60 200 56 Q 192 60 184 52 Z" fill="#f59e0b" stroke="#fef08a" stroke-width="1.4"/>
+            <!-- Stamens (Filaments & Anthers) -->
+            <path d="M 176 144 Q 152 108 148 74" fill="none" stroke="#e2e8f0" stroke-width="3"/>
+            <ellipse cx="148" cy="70" rx="10" ry="6" transform="rotate(-18 148 70)" fill="#fb923c" stroke="#fed7aa" stroke-width="1.4"/>
+            <path d="M 224 144 Q 248 108 252 74" fill="none" stroke="#e2e8f0" stroke-width="3"/>
+            <ellipse cx="252" cy="70" rx="10" ry="6" transform="rotate(18 252 70)" fill="#fb923c" stroke="#fed7aa" stroke-width="1.4"/>
           `,
           spots: [
-            { id: "stigma", label: "کلاله مادگی (محل نشستن دانه گرده)", x: 180, y: 50 },
-            { id: "anther", label: "بساک پرچم (تولید دانه گرده)", x: 142, y: 72 },
-            { id: "petal", label: "گلبرگ (جذب گرده‌افشان)", x: 126, y: 66 },
-            { id: "ovary", label: "تخمدان مادگی (محل تشکیل دانه)", x: 180, y: 122 },
-            { id: "sepal", label: "کاسبرگ (حفاظت از غنچه)", x: 132, y: 140 }
+            { id: "stigma", label: "کلاله مادگی (محل پذیرش دانه گرده)", x: 200, y: 50 },
+            { id: "anther", label: "بساک پرچم (محل تولید دانه گرده)", x: 148, y: 70 },
+            { id: "petal", label: "گلبرگ (جذب حشرات گرده‌افشان)", x: 132, y: 72 },
+            { id: "ovary", label: "تخمدان و تخمک‌های درون آن", x: 200, y: 128 },
+            { id: "sepal", label: "کاسبرگ (حفاظت از غنچه)", x: 136, y: 148 }
           ]
         }
       ];
