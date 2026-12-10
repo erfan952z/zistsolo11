@@ -2451,6 +2451,9 @@
         <button onclick="switchAdminTab('live')" id="adm-tab-live" class="shrink-0 px-3 py-2 rounded-xl text-[11px] font-black bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition">
           💬 چت و دوئل
         </button>
+        <button onclick="switchAdminTab('reports')" id="adm-tab-reports" class="shrink-0 px-3 py-2 rounded-xl text-[11px] font-black bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition">
+          🚩 گزارش‌های خطا <span id="adm-reports-badge" class="hidden mr-1 px-1.5 py-0.5 rounded-full bg-rose-500 text-white text-[9px]">0</span>
+        </button>
         <button onclick="switchAdminTab('settings')" id="adm-tab-settings" class="shrink-0 px-3 py-2 rounded-xl text-[11px] font-black bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition">
           ⚙️ فروشگاه و امنیت
         </button>
@@ -2543,6 +2546,14 @@
             <input id="adm-gift-coins" type="number" value="50" min="0" placeholder="سکه" class="w-20 px-2.5 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-xs font-black text-center" />
             <span class="text-[10px] text-emerald-300 font-black">🧬</span>
             <button type="button" onclick="adminGiftAllUsers()" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black transition">ارسال برای همه 🚀</button>
+          </div>
+
+          <div class="pt-3 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2 bg-rose-950/20 border border-rose-500/25 rounded-2xl p-3">
+            <div>
+              <div class="text-xs font-black text-rose-400">🔄 ریست کلی پیشرفت، XP و همه چیز (بدون حذف کاربران)</div>
+              <div class="text-[10px] text-slate-400 mt-0.5">پیشرفت فصل‌ها، باس‌ها، XP، سکه، استریک، آزمون‌ها و لایتنر همه کاربران صفر می‌شود ولی حساب کاربری و نام‌ها حفظ می‌گردند.</div>
+            </div>
+            <button type="button" onclick="openAdminGlobalResetModal()" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-black transition shrink-0">🗑️ ریست کلی همه کاربران</button>
           </div>
         </div>
         
@@ -2941,6 +2952,153 @@
           </button>
         </div>
 
+        <!-- ADMIN SCORING & PENALTIES SYSTEM CONFIG -->
+        <div class="glass-card rounded-3xl p-4 sm:p-5 space-y-3 border border-indigo-500/35">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm sm:text-base font-black text-indigo-400">⚖️ تنظیم جامع سیستم امتیازدهی و جریمه‌ها</h3>
+              <p class="text-[11px] text-slate-400 mt-0.5">تمام امتیازهای XP، زیست‌سکه 🧬، جریمه پاسخ غلط و ضریب سطح‌بندی را از اینجا مدیریت کنید.</p>
+            </div>
+            <button type="button" onclick="resetAdminScoringConfig()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-black">🔄 بازگردانی پیش‌فرض</button>
+          </div>
+
+          <div class="p-3 rounded-2xl bg-rose-500/10 border border-rose-500/25 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="text-xs font-black text-rose-300">🛡️ حذف کامل امتیاز منفی (جریمه XP) در کل برنامه</div>
+              <div class="text-[10px] text-slate-400">با فعال‌سازی این گزینه، در هیچ بخشی برای پاسخ نادرست XP کسر نمی‌شود.</div>
+            </div>
+            <label class="flex items-center gap-2 text-xs font-black text-white cursor-pointer">
+              <input id="adm-sc-disable-neg" type="checkbox" class="w-4 h-4 accent-rose-500 rounded" />
+              <span>بدون نمره منفی</span>
+            </label>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+            <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800 space-y-1">
+              <div class="text-[10px] font-black text-indigo-300">ضریب سراسری XP (رویداد)</div>
+              <input id="adm-sc-global-mult" type="number" step="0.5" min="0.5" max="10" class="w-full px-2 py-1 rounded bg-slate-950 text-amber-300 font-black text-center" />
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800 space-y-1">
+              <div class="text-[10px] font-black text-indigo-300">XP لازم برای هر سطح</div>
+              <input id="adm-sc-xp-level" type="number" min="50" step="10" class="w-full px-2 py-1 rounded bg-slate-950 text-white font-black text-center" />
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800 space-y-1">
+              <div class="text-[10px] font-black text-emerald-300">تکمیل گفتار (XP / 🧬)</div>
+              <div class="flex gap-1">
+                <input id="adm-sc-goftar-xp" type="number" min="0" class="w-1/2 px-2 py-1 rounded bg-slate-950 text-white font-black text-center" />
+                <input id="adm-sc-goftar-coins" type="number" min="0" class="w-1/2 px-2 py-1 rounded bg-slate-950 text-emerald-300 font-black text-center" />
+              </div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800 space-y-1">
+              <div class="text-[10px] font-black text-emerald-300">فلش‌کارت بلدم (XP / 🧬)</div>
+              <div class="flex gap-1">
+                <input id="adm-sc-fc-xp" type="number" min="0" class="w-1/2 px-2 py-1 rounded bg-slate-950 text-white font-black text-center" />
+                <input id="adm-sc-fc-coins" type="number" min="0" class="w-1/2 px-2 py-1 rounded bg-slate-950 text-emerald-300 font-black text-center" />
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+            <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800 space-y-1.5">
+              <div class="text-[11px] font-black text-sky-300">📝 آزمونک ۱۰ تستی</div>
+              <div class="flex items-center justify-between gap-1 text-[10px]">
+                <span class="text-slate-400">هر پاسخ درست (XP/🧬):</span>
+                <div class="flex gap-1 w-24">
+                  <input id="adm-sc-chap-xp" type="number" min="0" class="w-1/2 px-1 py-1 rounded bg-slate-950 text-white font-black text-center" />
+                  <input id="adm-sc-chap-coins" type="number" min="0" class="w-1/2 px-1 py-1 rounded bg-slate-950 text-emerald-300 font-black text-center" />
+                </div>
+              </div>
+              <div class="flex items-center justify-between gap-1 text-[10px]">
+                <span class="text-slate-400">پاداش اتمام (XP/🧬):</span>
+                <div class="flex gap-1 w-24">
+                  <input id="adm-sc-chap-bonus-xp" type="number" min="0" class="w-1/2 px-1 py-1 rounded bg-slate-950 text-white font-black text-center" />
+                  <input id="adm-sc-chap-bonus-coins" type="number" min="0" class="w-1/2 px-1 py-1 rounded bg-slate-950 text-emerald-300 font-black text-center" />
+                </div>
+              </div>
+              <div class="flex items-center justify-between gap-1 text-[10px]">
+                <span class="text-rose-300">جریمه غلط (XP):</span>
+                <input id="adm-sc-chap-pen" type="number" min="0" class="w-24 px-2 py-1 rounded bg-slate-950 text-rose-300 font-black text-center" />
+              </div>
+            </div>
+
+            <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800 space-y-1.5">
+              <div class="text-[11px] font-black text-amber-300">⚡ قیدنامه و باس‌فایت</div>
+              <div class="flex items-center justify-between gap-1 text-[10px]">
+                <span class="text-slate-400">قیدنامه درست (XP/🧬):</span>
+                <div class="flex gap-1 w-24">
+                  <input id="adm-sc-gh-xp" type="number" min="0" class="w-1/2 px-1 py-1 rounded bg-slate-950 text-white font-black text-center" />
+                  <input id="adm-sc-gh-coins" type="number" min="0" class="w-1/2 px-1 py-1 rounded bg-slate-950 text-emerald-300 font-black text-center" />
+                </div>
+              </div>
+              <div class="flex items-center justify-between gap-1 text-[10px]">
+                <span class="text-rose-300">جریمه غلط قیدنامه (XP):</span>
+                <input id="adm-sc-gh-pen" type="number" min="0" class="w-24 px-2 py-1 rounded bg-slate-950 text-rose-300 font-black text-center" />
+              </div>
+              <div class="flex items-center justify-between gap-1 text-[10px]">
+                <span class="text-rose-300">جریمه غلط باس‌فایت (XP):</span>
+                <input id="adm-sc-boss-pen" type="number" min="0" class="w-24 px-2 py-1 rounded bg-slate-950 text-rose-300 font-black text-center" />
+              </div>
+            </div>
+
+            <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800 space-y-1.5">
+              <div class="text-[11px] font-black text-purple-300">⚔️ دوئل آنلاین و تیمی</div>
+              <div class="flex items-center justify-between gap-1 text-[10px]">
+                <span class="text-slate-400">برد آنلاین (XP/🧬):</span>
+                <div class="flex gap-1 w-24">
+                  <input id="adm-sc-duel-win-xp" type="number" min="0" class="w-1/2 px-1 py-1 rounded bg-slate-950 text-white font-black text-center" />
+                  <input id="adm-sc-duel-win-coins" type="number" min="0" class="w-1/2 px-1 py-1 rounded bg-slate-950 text-emerald-300 font-black text-center" />
+                </div>
+              </div>
+              <div class="flex items-center justify-between gap-1 text-[10px]">
+                <span class="text-slate-400">MVP تیمی / برد تمرین (XP):</span>
+                <div class="flex gap-1 w-24">
+                  <input id="adm-sc-duel-mvp-xp" type="number" min="0" class="w-1/2 px-1 py-1 rounded bg-slate-950 text-amber-300 font-black text-center" />
+                  <input id="adm-sc-duel-prac-xp" type="number" min="0" class="w-1/2 px-1 py-1 rounded bg-slate-950 text-white font-black text-center" />
+                </div>
+              </div>
+              <div class="flex items-center justify-between gap-1 text-[10px]">
+                <span class="text-rose-300">جریمه باخت آنلاین (XP):</span>
+                <input id="adm-sc-duel-lose-pen" type="number" min="0" class="w-24 px-2 py-1 rounded bg-slate-950 text-rose-300 font-black text-center" />
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+            <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800 space-y-1">
+              <div class="text-[10px] font-black text-rose-300">بقا هر رکورد (XP / 🧬)</div>
+              <div class="flex gap-1">
+                <input id="adm-sc-surv-xp" type="number" min="0" class="w-1/2 px-2 py-1 rounded bg-slate-950 text-white font-black text-center" />
+                <input id="adm-sc-surv-coins" type="number" min="0" class="w-1/2 px-2 py-1 rounded bg-slate-950 text-emerald-300 font-black text-center" />
+              </div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800 space-y-1">
+              <div class="text-[10px] font-black text-emerald-300">کنکور ۹ فصل (XP / 🧬)</div>
+              <div class="flex gap-1">
+                <input id="adm-sc-konkoor-xp" type="number" min="0" class="w-1/2 px-2 py-1 rounded bg-slate-950 text-white font-black text-center" />
+                <input id="adm-sc-konkoor-coins" type="number" min="0" class="w-1/2 px-2 py-1 rounded bg-slate-950 text-emerald-300 font-black text-center" />
+              </div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800 space-y-1">
+              <div class="text-[10px] font-black text-sky-300">شبیه‌ساز آزمون (XP / 🧬)</div>
+              <div class="flex gap-1">
+                <input id="adm-sc-mock-xp" type="number" min="0" class="w-1/2 px-2 py-1 rounded bg-slate-950 text-white font-black text-center" />
+                <input id="adm-sc-mock-coins" type="number" min="0" class="w-1/2 px-2 py-1 rounded bg-slate-950 text-emerald-300 font-black text-center" />
+              </div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800 space-y-1">
+              <div class="text-[10px] font-black text-cyan-300">شکل‌شناسی (XP / 🧬)</div>
+              <div class="flex gap-1">
+                <input id="adm-sc-diag-xp" type="number" min="0" class="w-1/2 px-2 py-1 rounded bg-slate-950 text-white font-black text-center" />
+                <input id="adm-sc-diag-coins" type="number" min="0" class="w-1/2 px-2 py-1 rounded bg-slate-950 text-emerald-300 font-black text-center" />
+              </div>
+            </div>
+          </div>
+
+          <button type="button" onclick="saveAdminScoringConfig()" class="w-full py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-black transition">
+            💾 ذخیره تنظیمات امتیازدهی و جریمه‌ها و همگام‌سازی ابری
+          </button>
+        </div>
+
         <div class="glass-card rounded-3xl p-4 sm:p-5 space-y-3 border border-rose-500/30">
           <h3 class="text-sm sm:text-base font-black text-rose-400">🔐 امنیت پنل و مدیریت آیدی ادمین‌ها</h3>
           <p class="text-[11px] text-slate-400">رمز پنل به‌صورت هش‌شده ذخیره می‌شود. برای امنیت کامل دیتابیس ابری، سیاست‌های RLS سوپابیس را هم بر اساس آیدی ادمین محدود کنید.</p>
@@ -3057,6 +3215,57 @@
           <div id="adm-class-exams-list" class="space-y-2 pt-2 border-t border-slate-800"></div>
         </div>
       </div>
+
+      <!-- ADMIN TAB: QUESTION ERROR REPORTS -->
+      <div id="adm-body-reports" class="hidden space-y-4">
+        <div class="glass-card rounded-3xl p-4 sm:p-5 space-y-3 border border-rose-500/30">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm sm:text-base font-black text-rose-400">🚩 گزارش‌های اشکال سوالات ارسالی دانش‌آموزان</h3>
+              <p class="text-[11px] text-slate-400 mt-0.5">گزارش‌های ثبت‌شده از تمام آزمون‌ها اینجا جمع می‌شوند. می‌توانید مستقیماً سوال را ویرایش کنید.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <select id="adm-reports-filter" onchange="renderAdminReportsList()" class="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs font-black">
+                <option value="all">همه گزارش‌ها</option>
+                <option value="pending">⏳ در انتظار بررسی</option>
+                <option value="resolved">✅ برطرف شده</option>
+              </select>
+              <button type="button" onclick="fetchCloudQuestionReports(true)" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-black transition">🔄 بروزرسانی ابری</button>
+            </div>
+          </div>
+          <div id="admin-reports-list" class="space-y-3"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUESTION ISSUE REPORT MODAL -->
+  <div id="question-report-modal" onclick="closeQuestionReportModal()" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div onclick="event.stopPropagation()" class="glass-card max-w-md w-full rounded-3xl p-5 space-y-3.5 animate-pop border border-rose-500/35">
+      <div class="flex items-center justify-between gap-2">
+        <h3 class="text-sm sm:text-base font-black text-rose-400">🚩 گزارش اشکال سوال</h3>
+        <button type="button" onclick="closeQuestionReportModal()" class="w-8 h-8 rounded-xl bg-slate-800 text-slate-300 hover:text-white text-xs font-black">✕</button>
+      </div>
+      <div id="qreport-preview" class="p-3 rounded-2xl bg-slate-900/80 border border-slate-800 text-xs text-slate-200 leading-relaxed max-h-28 overflow-y-auto custom-scrollbar"></div>
+      <div class="space-y-2">
+        <label class="block text-[11px] font-black text-slate-300">نوع اشکال چیست؟</label>
+        <select id="qreport-reason" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs font-black">
+          <option value="پاسخ صحیح اشتباه است">❌ پاسخ صحیح اشتباه است</option>
+          <option value="ابهام یا ایراد علمی در صورت سوال">🧬 ابهام یا ایراد علمی در صورت سوال</option>
+          <option value="غلط املایی یا تایپی">✍️ غلط املایی یا تایپی</option>
+          <option value="مشکل در تصویر یا شکل سوال">🖼️ مشکل در تصویر یا شکل سوال</option>
+          <option value="پاسخ تشریحی ناقص یا نامفهوم">💡 پاسخ تشریحی ناقص یا نامفهوم</option>
+          <option value="سایر موارد">📝 سایر موارد</option>
+        </select>
+      </div>
+      <div class="space-y-1.5">
+        <label class="block text-[11px] font-black text-slate-300">توضیح تکمیلی (اختیاری)</label>
+        <textarea id="qreport-details" rows="3" placeholder="مثلاً: طبق صفحه ۲۳ کتاب درسی، گزینه ۲ صحیح است..." class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs font-bold"></textarea>
+      </div>
+      <div class="flex gap-2 pt-1">
+        <button type="button" onclick="closeQuestionReportModal()" class="px-4 py-2.5 rounded-2xl bg-slate-800 text-slate-300 text-xs font-black">انصراف</button>
+        <button type="button" onclick="submitQuestionReport()" class="flex-1 py-2.5 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-black shadow-lg transition">📤 ثبت و ارسال گزارش</button>
+      </div>
     </div>
   </div>
 
@@ -3151,16 +3360,16 @@
     const BOSS_STAGES_PER_CHAPTER = 10;
 
     const DEFAULT_BOSS_STAGES_CONFIG = {
-      1:  { title: "دیده‌بان اول", subtitle: "آشنایی و مفاهیم پایه", icon: "🛡️", qCount: 3, hearts: 2, xp: 30, coins: 8, replayXp: 10, replayCoins: 3 },
-      2:  { title: "نگهبان مفاهیم", subtitle: "تسلط بر متن کتاب درسی", icon: "⚔️", qCount: 3, hearts: 2, xp: 35, coins: 9, replayXp: 12, replayCoins: 3 },
-      3:  { title: "شکارچی نکات", subtitle: "بررسی نکات کلیدی گفتارها", icon: "🏹", qCount: 3, hearts: 2, xp: 40, coins: 10, replayXp: 14, replayCoins: 4 },
-      4:  { title: "آزمایشگاه ترکیبی I", subtitle: "چالش ارتباط بین مفاهیم", icon: "🧪", qCount: 4, hearts: 3, xp: 50, coins: 12, replayXp: 16, replayCoins: 4 },
-      5:  { title: "فرمانده میانی فصل", subtitle: "نبرد نیمه‌نهایی فصل", icon: "🔥", qCount: 4, hearts: 3, xp: 60, coins: 15, replayXp: 18, replayCoins: 5 },
-      6:  { title: "آزمایشگاه ترکیبی II", subtitle: "تحلیل شکل‌ها و فرآیندها", icon: "🔬", qCount: 4, hearts: 3, xp: 70, coins: 17, replayXp: 20, replayCoins: 6 },
-      7:  { title: "تله‌گذار کنکور", subtitle: "عبور از دام‌های تستی", icon: "⚠️", qCount: 5, hearts: 3, xp: 80, coins: 20, replayXp: 22, replayCoins: 6 },
-      8:  { title: "محافظ ارشد دژ", subtitle: "سوالات سطح بالای کنکور", icon: "🐉", qCount: 5, hearts: 3, xp: 95, coins: 24, replayXp: 25, replayCoins: 7 },
-      9:  { title: "نبرد ماقبل فینال", subtitle: "آخرین سد پیش از باس اصلی", icon: "⚡", qCount: 5, hearts: 3, xp: 110, coins: 28, replayXp: 28, replayCoins: 8 },
-      10: { title: "", subtitle: "", icon: "👑", qCount: 6, hearts: 3, xp: 150, coins: 40, replayXp: 40, replayCoins: 12, isFinalBoss: true }
+      1:  { title: "دیده‌بان اول", subtitle: "آشنایی و مفاهیم پایه", icon: "🛡️", qCount: 3, hearts: 2, xp: 10, coins: 3, replayXp: 3, replayCoins: 1 },
+      2:  { title: "نگهبان مفاهیم", subtitle: "تسلط بر متن کتاب درسی", icon: "⚔️", qCount: 3, hearts: 2, xp: 12, coins: 3, replayXp: 4, replayCoins: 1 },
+      3:  { title: "شکارچی نکات", subtitle: "بررسی نکات کلیدی گفتارها", icon: "🏹", qCount: 3, hearts: 2, xp: 14, coins: 4, replayXp: 5, replayCoins: 1 },
+      4:  { title: "آزمایشگاه ترکیبی I", subtitle: "چالش ارتباط بین مفاهیم", icon: "🧪", qCount: 4, hearts: 3, xp: 16, coins: 4, replayXp: 6, replayCoins: 2 },
+      5:  { title: "فرمانده میانی فصل", subtitle: "نبرد نیمه‌نهایی فصل", icon: "🔥", qCount: 4, hearts: 3, xp: 20, coins: 5, replayXp: 6, replayCoins: 2 },
+      6:  { title: "آزمایشگاه ترکیبی II", subtitle: "تحلیل شکل‌ها و فرآیندها", icon: "🔬", qCount: 4, hearts: 3, xp: 24, coins: 6, replayXp: 7, replayCoins: 2 },
+      7:  { title: "تله‌گذار کنکور", subtitle: "عبور از دام‌های تستی", icon: "⚠️", qCount: 5, hearts: 3, xp: 28, coins: 7, replayXp: 8, replayCoins: 2 },
+      8:  { title: "محافظ ارشد دژ", subtitle: "سوالات سطح بالای کنکور", icon: "🐉", qCount: 5, hearts: 3, xp: 32, coins: 8, replayXp: 9, replayCoins: 3 },
+      9:  { title: "نبرد ماقبل فینال", subtitle: "آخرین سد پیش از باس اصلی", icon: "⚡", qCount: 5, hearts: 3, xp: 38, coins: 10, replayXp: 10, replayCoins: 3 },
+      10: { title: "", subtitle: "", icon: "👑", qCount: 6, hearts: 3, xp: 50, coins: 15, replayXp: 12, replayCoins: 4, isFinalBoss: true }
     };
 
     let BOSS_STAGES_CUSTOM_CONFIG = {};
@@ -3227,6 +3436,7 @@
         announcement: ADMIN_ANNOUNCEMENT,
         shopPrices: ADMIN_SHOP_PRICES,
         rewardsConfig: ADMIN_REWARDS_CONFIG,
+        scoringConfig: ADMIN_SCORING_CONFIG,
         securityConfig: ADMIN_SECURITY_CONFIG,
         botWebhookUrl: ADMIN_BOT_WEBHOOK,
         clanChallengeConfig: ADMIN_CLAN_CHALLENGE_CONFIG,
@@ -3704,6 +3914,7 @@
     function renderArenaChatMessages(msgs) {
       const box = document.getElementById("arena-chat-messages");
       if (!box) return;
+      msgs = (msgs || []).filter(m => !String(m.message || "").startsWith("[Q_REPORT]"));
       if (!msgs || msgs.length === 0) {
         box.innerHTML = `<div class="text-center text-xs text-slate-500 py-12">هنوز پیامی ثبت نشده؛ اولین نفر باش! 💬</div>`;
         return;
@@ -3935,6 +4146,59 @@
     };
     let ADMIN_REWARDS_CONFIG = JSON.parse(JSON.stringify(DEFAULT_REWARDS_CONFIG));
 
+    const DEFAULT_SCORING_CONFIG = {
+      disableAllNegativeXp: false,
+      globalXpMultiplier: 1,
+      xpPerLevel: 200,
+      chapQuizXpPerCorrect: 6,
+      chapQuizBonusXp: 5,
+      chapQuizCoinsPerCorrect: 1,
+      chapQuizBonusCoins: 2,
+      chapQuizWrongPenaltyXp: 5,
+      goftarCompleteXp: 15,
+      goftarCompleteCoins: 4,
+      flashcardKnownXp: 5,
+      flashcardKnownCoins: 1,
+      gheydXpPerCorrect: 4,
+      gheydComboBonusXp: 1,
+      gheydWrongPenaltyXp: 3,
+      gheydCoinsPerCorrect: 1,
+      bossWrongPenaltyXp: 5,
+      diagXpPerCorrect: 8,
+      diagCoinsPerCorrect: 2,
+      hotspotXpPerCorrect: 4,
+      hotspotCoinsPerCorrect: 1,
+      hotspotWrongPenaltyXp: 3,
+      duelOnlineWinXp: 180,
+      duelOnlineWinCoins: 25,
+      duelMvpWinXp: 210,
+      duelDrawXp: 80,
+      duelDrawCoins: 10,
+      duelOnlineLosePenaltyXp: 30,
+      duelPracticeWinXp: 120,
+      duelPracticeWinCoins: 15,
+      survivalXpPerStreak: 8,
+      survivalCoinsPerStreak: 2,
+      survivalV3WrongPenaltyXp: 5,
+      konkoorXpPerCorrect: 10,
+      konkoorCoinsPerCorrect: 2,
+      mockXpPerCorrect: 6,
+      mockCoinsPerCorrect: 1,
+      wrongPracticeXpPerFix: 5,
+      wrongPracticeCoinsPerFix: 1
+    };
+    let ADMIN_SCORING_CONFIG = { ...DEFAULT_SCORING_CONFIG };
+
+    function getScoringCfg() {
+      return { ...DEFAULT_SCORING_CONFIG, ...(ADMIN_SCORING_CONFIG || {}) };
+    }
+    function getXpPerLevel() {
+      return Math.max(50, Number(getScoringCfg().xpPerLevel) || 200);
+    }
+    function calcLevelFromXp(xp) {
+      return Math.floor((Math.max(0, Number(xp) || 0)) / getXpPerLevel()) + 1;
+    }
+
     const DEFAULT_SHOP_PRICES = {};
     [...AVATARS_CATALOG, ...FRAMES_CATALOG, ...TITLES_CATALOG, ...THEMES_CATALOG, ...POWERUPS_CATALOG].forEach(it => {
       DEFAULT_SHOP_PRICES[it.id] = it.cost;
@@ -4159,6 +4423,10 @@
         };
       }
 
+      if (raw.scoringConfig && typeof raw.scoringConfig === "object") {
+        ADMIN_SCORING_CONFIG = { ...DEFAULT_SCORING_CONFIG, ...raw.scoringConfig };
+      }
+
       if (raw.securityConfig && typeof raw.securityConfig === "object") {
         ADMIN_SECURITY_CONFIG = {
           extraAdminIds: Array.isArray(raw.securityConfig.extraAdminIds) ? raw.securityConfig.extraAdminIds.map(String) : [],
@@ -4323,7 +4591,7 @@
     function switchAdminTab(tab) {
       currentAdminTab = tab;
       playSound("click");
-      ["dashboard", "users", "questions", "notes", "flashcards", "gheydnameh", "live", "settings"].forEach(t => {
+      ["dashboard", "users", "questions", "notes", "flashcards", "gheydnameh", "live", "reports", "settings"].forEach(t => {
         const body = document.getElementById(`adm-body-${t}`);
         const btn = document.getElementById(`adm-tab-${t}`);
         if (!body || !btn) return;
@@ -4349,6 +4617,7 @@
       if (tab === "flashcards") renderAdminFlashcardsList();
       if (tab === "gheydnameh") renderAdminGheydnamehList();
       if (tab === "live") renderAdminLivePanel();
+      if (tab === "reports") fetchCloudQuestionReports(false);
       if (tab === "settings") renderAdminSettingsPanel();
     }
 
@@ -4540,14 +4809,14 @@
         <div class="glass-card rounded-2xl p-3.5 sm:p-4 flex flex-col gap-3 border ${u.banned ? 'border-rose-500/60 bg-rose-950/20' : 'border-slate-800'}">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2.5 min-w-0">
-              <span class="text-2xl">${u.avatar || "🧬"}</span>
+              <span class="text-2xl">${escapeHtml(u.avatar || "🧬")}</span>
               <div class="min-w-0">
                 <div class="text-xs sm:text-sm font-black truncate">
-                  ${u.username}
+                  ${escapeHtml(u.username)}
                   ${u.userId === state.userId ? '<span class="text-emerald-400">(شما)</span>' : ''}
                   ${u.banned ? '<span class="px-1.5 py-0.5 rounded bg-rose-600 text-white text-[9px]">مسدود 🚫</span>' : ''}
                 </div>
-                <div class="text-[10px] text-slate-400 font-mono truncate">ID: ${u.userId}</div>
+                <div class="text-[10px] text-slate-400 font-mono truncate">ID: ${escapeHtml(u.userId)}</div>
               </div>
             </div>
             <div class="flex flex-wrap items-center gap-1.5">
@@ -4581,36 +4850,57 @@
     }
 
     async function persistSpecificUserPatch(targetId, patchObj) {
+      const now = Date.now();
+      const stampedPatch = { ...patchObj, adminUpdatedAt: patchObj.adminUpdatedAt || now };
+
       if (targetId === state.userId) {
-        Object.assign(state, patchObj);
+        Object.assign(state, stampedPatch);
         saveState();
         updateHUD();
-        return;
+        const idxSelf = cloudLeaderboardUsers.findIndex(u => u.userId === targetId);
+        if (idxSelf >= 0) cloudLeaderboardUsers[idxSelf] = { ...cloudLeaderboardUsers[idxSelf], ...stampedPatch };
+        return true;
       }
+
+      let localUser = null;
       try {
         const reg = JSON.parse(localStorage.getItem(USERS_DB_KEY)) || {};
         if (reg[targetId]) {
-          reg[targetId] = { ...reg[targetId], ...patchObj, updatedAt: Date.now() };
+          reg[targetId] = { ...reg[targetId], ...stampedPatch, updatedAt: now };
+          localUser = reg[targetId];
           localStorage.setItem(USERS_DB_KEY, JSON.stringify(reg));
         }
       } catch (e) {}
 
-      const cloudUser = cloudLeaderboardUsers.find(u => u.userId === targetId);
-      if (supabaseClient && cloudUser) {
-        const updatedJson = { ...cloudUser, ...patchObj };
-        await supabaseClient.from("biosolo11_users").upsert({
+      const cloudIdx = cloudLeaderboardUsers.findIndex(u => u.userId === targetId);
+      const cloudUser = cloudIdx >= 0 ? cloudLeaderboardUsers[cloudIdx] : null;
+      const baseUser = cloudUser || localUser;
+
+      if (supabaseClient && baseUser) {
+        const updatedJson = { ...baseUser, ...stampedPatch, updatedAt: now };
+        const { error } = await supabaseClient.from("biosolo11_users").upsert({
           user_id: targetId,
           first_name: updatedJson.firstName || "",
           last_name: updatedJson.lastName || "",
-          username: updatedJson.username,
+          username: updatedJson.username || "داوطلب کنکور",
           avatar: updatedJson.avatar || "🧬",
           xp: Number(updatedJson.xp) || 0,
           coins: Number(updatedJson.coins) || 0,
           streak: Number(updatedJson.streak) || 1,
           state_json: updatedJson,
-          updated_at: Date.now()
+          updated_at: now
         }, { onConflict: "user_id" });
+
+        if (error) {
+          console.error("Supabase admin upsert error:", error);
+          showToast("خطا در ذخیره روی سرور Supabase: " + (error.message || "احتمالاً محدودیت RLS"), "rose");
+          return false;
+        }
+        if (cloudIdx >= 0) {
+          cloudLeaderboardUsers[cloudIdx] = updatedJson;
+        }
       }
+      return true;
     }
 
     async function adminSaveUserStats(targetId) {
@@ -4619,15 +4909,19 @@
       const newStreak = Math.max(1, Number(document.getElementById(`adm-u-streak-${targetId}`)?.value || 1));
       const newFreeze = Math.max(0, Number(document.getElementById(`adm-u-freeze-${targetId}`)?.value || 0));
 
-      await persistSpecificUserPatch(targetId, {
+      const ok = await persistSpecificUserPatch(targetId, {
         xp: newXp,
         coins: newCoins,
         streak: newStreak,
         streakFreezes: newFreeze
       });
-      playSound("correct");
-      showToast("اطلاعات کاربر با موفقیت ذخیره شد ✓", "emerald");
-      renderAdminUsersList(true);
+      if (ok) {
+        playSound("correct");
+        showToast("اطلاعات کاربر با موفقیت ذخیره شد ✓", "emerald");
+        renderAdminUsersList(true);
+      } else {
+        playSound("wrong");
+      }
     }
 
     async function adminGiftAllUsers() {
@@ -4743,6 +5037,96 @@
       playSound("click");
       showToast("پیشرفت فصل‌های کاربر ریست شد.", "amber");
       renderAdminUsersList(true);
+    }
+
+    function openAdminGlobalResetModal() {
+      openDialog(
+        "⚠️ ریست کلی پیشرفت همه کاربران",
+        `<div class="space-y-2 text-xs leading-relaxed text-slate-200">
+          <p>آیا مطمئن هستید که می‌خواهید <strong class="text-rose-400">پیشرفت فصل‌ها، XP، سکه، استریک، باس‌ها، آزمون‌ها، لایتنر و دستاوردهای همه کاربران</strong> را به حالت اولیه برگردانید؟</p>
+          <p class="text-emerald-400 font-bold">✅ حساب‌های کاربری (نام، نام خانوادگی، شناسه کاربری و عضویت کاربران) حذف نخواهند شد.</p>
+        </div>`,
+        `<button type="button" onclick="closeDialog()" class="px-3.5 py-2 rounded-xl bg-slate-800 text-xs font-bold">انصراف</button>
+        <button type="button" onclick="adminResetAllUsersProgress()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-black">بله، همه چیز ریست شود</button>`
+      );
+    }
+
+    async function adminResetAllUsersProgress() {
+      closeDialog();
+      if (supabaseClient) {
+        await fetchCloudLeaderboard();
+      }
+      const users = getAllAdminMergedUsers();
+      const todayStr = new Date().toDateString();
+      const resetPatch = {
+        xp: 0,
+        coins: 25,
+        streak: 1,
+        lastActiveDate: todayStr,
+        streakFreezes: 0,
+        powerups: { "5050": 1, "time": 1, "shield": 1 },
+        unlockedAvatars: ["dna"],
+        unlockedFrames: ["frame_none"],
+        equippedFrame: "frame_none",
+        unlockedTitles: ["title_novice"],
+        equippedTitle: "نوآموز زیست",
+        unlockedThemes: ["default", "theme_light_default"],
+        equippedTheme: "default",
+        unlockedHoloSkins: ["holo_indigo"],
+        equippedHoloSkin: "holo_indigo",
+        completedGoftars: [],
+        defeatedBosses: [],
+        defeatedBossStages: normalizeDefeatedBossStages({}, []),
+        masteredFlashcards: [],
+        rewardedFlashcards: [],
+        chapterQuizScores: {},
+        seenQuizTexts: [],
+        wrongQuestions: [],
+        classExamResults: {},
+        xpBoostUntil: 0,
+        totalAnswered: 0,
+        totalCorrect: 0,
+        survivalBest: 0,
+        dailyDate: todayStr,
+        dailyGoftars: 0,
+        dailyCorrect: 0,
+        dailyArenaPlayed: 0,
+        dailyClaimed: [],
+        leitnerCards: {},
+        leitnerBoxes: {},
+        dailyV3: {
+          date: todayStr,
+          questProgress: 0,
+          questTarget: 10,
+          questClaimed: false,
+          wheelSpun: false
+        },
+        unlockedAchievements: [],
+        tgChannelJoined: false,
+        studyPlan: {
+          mode: "7d",
+          dailyMinutes: 90,
+          targetChapterId: 1,
+          generatedAt: 0,
+          days: []
+        }
+      };
+
+      for (const u of users) {
+        if (!u || !u.userId) continue;
+        await persistSpecificUserPatch(u.userId, {
+          ...resetPatch,
+          powerups: { ...resetPatch.powerups },
+          defeatedBossStages: normalizeDefeatedBossStages({}, []),
+          dailyV3: { ...resetPatch.dailyV3 },
+          studyPlan: { ...resetPatch.studyPlan, days: [] }
+        });
+      }
+
+      if (typeof renderAll === "function") renderAll();
+      if (typeof renderAdminUsersList === "function") renderAdminUsersList(true);
+      playSound("click");
+      showToast(`پیشرفت، XP و تمام موارد برای ${users.length} کاربر ریست شد (کاربران حفظ شدند).`, "amber");
     }
 
     async function adminDeleteUser(targetId) {
@@ -5886,6 +6270,7 @@
           .order("created_at", { ascending: false })
           .limit(35);
         if (chatList) {
+          msgs = (msgs || []).filter(m => !String(m.message || "").startsWith("[Q_REPORT]"));
           if (!msgs || msgs.length === 0) {
             chatList.innerHTML = `<div class="text-xs text-slate-400 text-center py-4">هیچ پیامی در چت آرنا ثبت نشده است.</div>`;
           } else {
@@ -5985,6 +6370,7 @@
       setVal("adm-rw-ref-coins", rw.referral.coins);
       setVal("adm-rw-chest-xp", rw.chest.xp);
       setVal("adm-rw-chest-coins", rw.chest.coins);
+      if (typeof renderAdminScoringConfigFields === "function") renderAdminScoringConfigFields();
 
       const wbInp = document.getElementById("adm-bot-webhook");
       if (wbInp) wbInp.value = ADMIN_BOT_WEBHOOK || "";
@@ -6041,6 +6427,401 @@
       renderDailyQuests();
       playSound("win");
       showToast("🎁 تنظیمات جوایز ذخیره و همگام‌سازی شد!", "emerald");
+    }
+
+    function renderAdminScoringConfigFields() {
+      const sc = getScoringCfg();
+      const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = Number(v) ?? 0; };
+      const negCb = document.getElementById("adm-sc-disable-neg");
+      if (negCb) negCb.checked = !!sc.disableAllNegativeXp;
+      setVal("adm-sc-global-mult", sc.globalXpMultiplier);
+      setVal("adm-sc-xp-level", sc.xpPerLevel);
+      setVal("adm-sc-goftar-xp", sc.goftarCompleteXp);
+      setVal("adm-sc-goftar-coins", sc.goftarCompleteCoins);
+      setVal("adm-sc-fc-xp", sc.flashcardKnownXp);
+      setVal("adm-sc-fc-coins", sc.flashcardKnownCoins);
+      setVal("adm-sc-chap-xp", sc.chapQuizXpPerCorrect);
+      setVal("adm-sc-chap-coins", sc.chapQuizCoinsPerCorrect);
+      setVal("adm-sc-chap-bonus-xp", sc.chapQuizBonusXp);
+      setVal("adm-sc-chap-bonus-coins", sc.chapQuizBonusCoins);
+      setVal("adm-sc-chap-pen", sc.chapQuizWrongPenaltyXp);
+      setVal("adm-sc-gh-xp", sc.gheydXpPerCorrect);
+      setVal("adm-sc-gh-coins", sc.gheydCoinsPerCorrect);
+      setVal("adm-sc-gh-pen", sc.gheydWrongPenaltyXp);
+      setVal("adm-sc-boss-pen", sc.bossWrongPenaltyXp);
+      setVal("adm-sc-duel-win-xp", sc.duelOnlineWinXp);
+      setVal("adm-sc-duel-win-coins", sc.duelOnlineWinCoins);
+      setVal("adm-sc-duel-mvp-xp", sc.duelMvpWinXp);
+      setVal("adm-sc-duel-prac-xp", sc.duelPracticeWinXp);
+      setVal("adm-sc-duel-lose-pen", sc.duelOnlineLosePenaltyXp);
+      setVal("adm-sc-surv-xp", sc.survivalXpPerStreak);
+      setVal("adm-sc-surv-coins", sc.survivalCoinsPerStreak);
+      setVal("adm-sc-konkoor-xp", sc.konkoorXpPerCorrect);
+      setVal("adm-sc-konkoor-coins", sc.konkoorCoinsPerCorrect);
+      setVal("adm-sc-mock-xp", sc.mockXpPerCorrect);
+      setVal("adm-sc-mock-coins", sc.mockCoinsPerCorrect);
+      setVal("adm-sc-diag-xp", sc.diagXpPerCorrect);
+      setVal("adm-sc-diag-coins", sc.diagCoinsPerCorrect);
+    }
+
+    function saveAdminScoringConfig() {
+      const getNum = (id, def = 0) => {
+        const el = document.getElementById(id);
+        if (!el) return def;
+        const v = Number(el.value);
+        return Number.isFinite(v) && v >= 0 ? v : def;
+      };
+      ADMIN_SCORING_CONFIG = {
+        ...getScoringCfg(),
+        disableAllNegativeXp: !!document.getElementById("adm-sc-disable-neg")?.checked,
+        globalXpMultiplier: Math.max(0.5, Number(document.getElementById("adm-sc-global-mult")?.value) || 1),
+        xpPerLevel: Math.max(50, getNum("adm-sc-xp-level", 200)),
+        goftarCompleteXp: getNum("adm-sc-goftar-xp", 15),
+        goftarCompleteCoins: getNum("adm-sc-goftar-coins", 4),
+        flashcardKnownXp: getNum("adm-sc-fc-xp", 5),
+        flashcardKnownCoins: getNum("adm-sc-fc-coins", 1),
+        chapQuizXpPerCorrect: getNum("adm-sc-chap-xp", 6),
+        chapQuizCoinsPerCorrect: getNum("adm-sc-chap-coins", 1),
+        chapQuizBonusXp: getNum("adm-sc-chap-bonus-xp", 5),
+        chapQuizBonusCoins: getNum("adm-sc-chap-bonus-coins", 2),
+        chapQuizWrongPenaltyXp: getNum("adm-sc-chap-pen", 5),
+        gheydXpPerCorrect: getNum("adm-sc-gh-xp", 4),
+        gheydCoinsPerCorrect: getNum("adm-sc-gh-coins", 1),
+        gheydWrongPenaltyXp: getNum("adm-sc-gh-pen", 3),
+        bossWrongPenaltyXp: getNum("adm-sc-boss-pen", 5),
+        duelOnlineWinXp: getNum("adm-sc-duel-win-xp", 180),
+        duelOnlineWinCoins: getNum("adm-sc-duel-win-coins", 25),
+        duelMvpWinXp: getNum("adm-sc-duel-mvp-xp", 210),
+        duelPracticeWinXp: getNum("adm-sc-duel-prac-xp", 120),
+        duelOnlineLosePenaltyXp: getNum("adm-sc-duel-lose-pen", 30),
+        survivalXpPerStreak: getNum("adm-sc-surv-xp", 8),
+        survivalCoinsPerStreak: getNum("adm-sc-surv-coins", 2),
+        konkoorXpPerCorrect: getNum("adm-sc-konkoor-xp", 10),
+        konkoorCoinsPerCorrect: getNum("adm-sc-konkoor-coins", 2),
+        mockXpPerCorrect: getNum("adm-sc-mock-xp", 6),
+        mockCoinsPerCorrect: getNum("adm-sc-mock-coins", 1),
+        diagXpPerCorrect: getNum("adm-sc-diag-xp", 8),
+        diagCoinsPerCorrect: getNum("adm-sc-diag-coins", 2)
+      };
+      saveCustomAdminContent();
+      updateHUD();
+      playSound("win");
+      showToast("⚖️ تنظیمات سیستم امتیازدهی و جریمه‌ها ذخیره و همگام‌سازی شد!", "emerald");
+    }
+
+    function resetAdminScoringConfig() {
+      ADMIN_SCORING_CONFIG = { ...DEFAULT_SCORING_CONFIG };
+      saveCustomAdminContent();
+      renderAdminScoringConfigFields();
+      updateHUD();
+      playSound("click");
+      showToast("تنظیمات امتیازدهی به مقادیر پیش‌فرض بازگشت.", "amber");
+    }
+
+    // --- QUESTION ERROR REPORTING SYSTEM ---
+    const QUESTION_REPORTS_KEY = "biosolo11_question_reports_v1";
+    window._currentReportableQuestions = window._currentReportableQuestions || {};
+    let activeReportDraft = null;
+    let cachedQuestionReports = [];
+
+    function loadLocalQuestionReports() {
+      try {
+        const raw = localStorage.getItem(QUESTION_REPORTS_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) { return []; }
+    }
+
+    function saveLocalQuestionReports(list) {
+      try {
+        localStorage.setItem(QUESTION_REPORTS_KEY, JSON.stringify((list || []).slice(0, 200)));
+      } catch (e) {}
+    }
+
+    function registerReportableQuestion(sourceKey, data) {
+      window._currentReportableQuestions[sourceKey] = data;
+    }
+
+    function openQuestionReportModal(sourceKey) {
+      const data = window._currentReportableQuestions[sourceKey];
+      if (!data) {
+        showToast("اطلاعات این سوال برای گزارش در دسترس نیست.", "amber");
+        return;
+      }
+      activeReportDraft = data;
+      const previewEl = document.getElementById("qreport-preview");
+      const detailsEl = document.getElementById("qreport-details");
+      if (previewEl) {
+        previewEl.innerHTML = `<div class="text-[10px] font-black text-rose-300 mb-1">${escapeHtml(data.poolLabel || "سوال")}</div><div>${escapeHtml(data.q || "")}</div>`;
+      }
+      if (detailsEl) detailsEl.value = "";
+      document.getElementById("question-report-modal")?.classList.remove("hidden");
+      playSound("click");
+    }
+
+    function closeQuestionReportModal() {
+      document.getElementById("question-report-modal")?.classList.add("hidden");
+      activeReportDraft = null;
+    }
+
+    async function submitQuestionReport() {
+      if (!activeReportDraft) return;
+      const reason = document.getElementById("qreport-reason")?.value || "سایر موارد";
+      const details = (document.getElementById("qreport-details")?.value || "").trim();
+      const report = {
+        id: `qrep_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        poolType: activeReportDraft.poolType || "chapter_quiz",
+        poolLabel: activeReportDraft.poolLabel || "آزمون",
+        chapId: Number(activeReportDraft.chapId) || 1,
+        q: String(activeReportDraft.q || ""),
+        options: Array.isArray(activeReportDraft.options) ? activeReportDraft.options : [],
+        answer: activeReportDraft.answer,
+        exp: String(activeReportDraft.exp || ""),
+        reason,
+        details,
+        reporterId: state.userId || "guest",
+        reporterName: state.username || "داوطلب",
+        status: "pending",
+        createdAt: Date.now()
+      };
+
+      const localList = loadLocalQuestionReports();
+      localList.unshift(report);
+      saveLocalQuestionReports(localList);
+
+      let cloudSaved = false;
+      if (supabaseClient) {
+        try {
+          const { data: existingRow } = await supabaseClient
+            .from("admin_sync_data")
+            .select("payload")
+            .eq("id", "question_reports")
+            .maybeSingle();
+          const prevList = Array.isArray(existingRow?.payload?.reports) ? existingRow.payload.reports : [];
+          const nextList = [report, ...prevList].slice(0, 200);
+          const { error } = await supabaseClient
+            .from("admin_sync_data")
+            .upsert({
+              id: "question_reports",
+              payload: { reports: nextList },
+              updated_by: state.userId || "student",
+              updated_at: new Date().toISOString()
+            }, { onConflict: "id" });
+          if (!error) cloudSaved = true;
+        } catch (e) {}
+
+        if (!cloudSaved) {
+          try {
+            await supabaseClient.from("biosolo11_chat").insert({
+              id: report.id,
+              user_id: state.userId || "guest",
+              username: state.username || "داوطلب",
+              avatar: state.avatar || "🧬",
+              message: "[Q_REPORT]" + JSON.stringify(report),
+              created_at: report.createdAt
+            });
+          } catch (e) {}
+        }
+      }
+
+      closeQuestionReportModal();
+      playSound("win");
+      showToast("🚩 گزارش اشکال شما ثبت شد و برای بررسی به مدیریت ارسال گردید.", "emerald");
+    }
+
+    async function fetchCloudQuestionReports(showFeedback = false) {
+      const mergedMap = new Map();
+      loadLocalQuestionReports().forEach(r => { if (r && r.id) mergedMap.set(r.id, r); });
+
+      if (supabaseClient) {
+        try {
+          const { data } = await supabaseClient
+            .from("admin_sync_data")
+            .select("payload")
+            .eq("id", "question_reports")
+            .maybeSingle();
+          if (Array.isArray(data?.payload?.reports)) {
+            data.payload.reports.forEach(r => { if (r && r.id) mergedMap.set(r.id, r); });
+          }
+        } catch (e) {}
+
+        try {
+          const { data: chatMsgs } = await supabaseClient
+            .from("biosolo11_chat")
+            .select("*")
+            .ilike("message", "[Q_REPORT]%")
+            .order("created_at", { ascending: false })
+            .limit(50);
+          if (Array.isArray(chatMsgs)) {
+            chatMsgs.forEach(m => {
+              try {
+                const raw = String(m.message || "").slice("[Q_REPORT]".length);
+                const r = JSON.parse(raw);
+                if (r && r.id && !mergedMap.has(r.id)) {
+                  r._chatMsgId = m.id;
+                  mergedMap.set(r.id, r);
+                }
+              } catch (e) {}
+            });
+          }
+        } catch (e) {}
+      }
+
+      cachedQuestionReports = Array.from(mergedMap.values()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      saveLocalQuestionReports(cachedQuestionReports);
+      updateAdminReportsBadge();
+      renderAdminReportsList();
+      if (showFeedback) showToast("گزارش‌های اشکال سوالات بروزرسانی شد 🔄", "emerald");
+    }
+
+    function updateAdminReportsBadge() {
+      const badge = document.getElementById("adm-reports-badge");
+      if (!badge) return;
+      const pendingCount = cachedQuestionReports.filter(r => r.status !== "resolved").length;
+      badge.textContent = pendingCount;
+      badge.classList.toggle("hidden", pendingCount === 0);
+    }
+
+    async function persistAdminReportsToCloud() {
+      saveLocalQuestionReports(cachedQuestionReports);
+      updateAdminReportsBadge();
+      if (!supabaseClient) return;
+      try {
+        await supabaseClient
+          .from("admin_sync_data")
+          .upsert({
+            id: "question_reports",
+            payload: { reports: cachedQuestionReports.slice(0, 200) },
+            updated_by: state.userId || "admin",
+            updated_at: new Date().toISOString()
+          }, { onConflict: "id" });
+      } catch (e) {}
+    }
+
+    async function adminMarkReportResolved(reportId) {
+      const rep = cachedQuestionReports.find(r => r.id === reportId);
+      if (!rep) return;
+      rep.status = rep.status === "resolved" ? "pending" : "resolved";
+      await persistAdminReportsToCloud();
+      renderAdminReportsList();
+      playSound("click");
+      showToast(rep.status === "resolved" ? "✅ گزارش به عنوان برطرف‌شده ثبت شد." : "⏳ گزارش به حالت در انتظار بازگشت.", "emerald");
+    }
+
+    async function adminDeleteReport(reportId) {
+      const rep = cachedQuestionReports.find(r => r.id === reportId);
+      cachedQuestionReports = cachedQuestionReports.filter(r => r.id !== reportId);
+      await persistAdminReportsToCloud();
+      if (supabaseClient && rep?._chatMsgId) {
+        try { await supabaseClient.from("biosolo11_chat").delete().eq("id", rep._chatMsgId); } catch (e) {}
+      }
+      renderAdminReportsList();
+      playSound("click");
+      showToast("گزارش حذف شد.", "amber");
+    }
+
+    function adminQuickEditReportedQuestion(reportId) {
+      const rep = cachedQuestionReports.find(r => r.id === reportId);
+      if (!rep) return;
+      const norm = s => String(s || "").trim().replace(/\s+/g, " ");
+      const targetQ = norm(rep.q);
+
+      if (rep.poolType === "gheydnameh") {
+        switchAdminTab("gheydnameh");
+        const idx = (GHEYDNAMEH_BANK || []).findIndex(it => norm(it.statement) === targetQ);
+        if (idx >= 0 && typeof adminStartEditGheyd === "function") {
+          adminStartEditGheyd(idx);
+          return;
+        }
+        showToast("عبارت قیدنامه در بانک فعلی پیدا نشد؛ می‌توانید از همین بخش جستجو کنید.", "amber");
+        return;
+      }
+
+      const poolMap = {
+        chapter_quiz: "chapter_quiz",
+        boss_fight: "boss_fight",
+        duel: "duel",
+        survival: "survival",
+        konkoor: "konkoor"
+      };
+      const targetPool = poolMap[rep.poolType] || "chapter_quiz";
+      switchAdminTab("questions");
+      const poolSel = document.getElementById("adm-q-pool");
+      const chapSel = document.getElementById("adm-q-chap");
+      if (poolSel) poolSel.value = targetPool;
+      if (chapSel && rep.chapId) chapSel.value = String(rep.chapId);
+      onAdminQuestionPoolChange();
+
+      let arr = getTargetQuestionArray(targetPool, Number(rep.chapId) || 1);
+      let idx = arr.findIndex(item => norm(item.q) === targetQ);
+
+      if (idx < 0) {
+        // Fallback search across chapters
+        for (const ch of CHAPTERS_DATA) {
+          const qIdx = (ch.quiz || []).findIndex(item => norm(item.q) === targetQ);
+          if (qIdx >= 0) {
+            if (poolSel) poolSel.value = "chapter_quiz";
+            if (chapSel) chapSel.value = String(ch.id);
+            onAdminQuestionPoolChange();
+            idx = qIdx;
+            break;
+          }
+          const bIdx = (ch.bossQuiz || []).findIndex(item => norm(item.q) === targetQ);
+          if (bIdx >= 0) {
+            if (poolSel) poolSel.value = "boss_fight";
+            if (chapSel) chapSel.value = String(ch.id);
+            onAdminQuestionPoolChange();
+            idx = bIdx;
+            break;
+          }
+        }
+      }
+
+      if (idx >= 0) {
+        adminStartEditQuestion(idx);
+      } else {
+        showToast("این سوال در بانک انتخابی یافت نشد؛ متن سوال در فیلد جستجو قرار گرفت.", "amber");
+        const sInp = document.getElementById("adm-q-search");
+        if (sInp) { sInp.value = rep.q.slice(0, 30); renderAdminQuestionsList(); }
+      }
+    }
+
+    function renderAdminReportsList() {
+      const container = document.getElementById("admin-reports-list");
+      if (!container) return;
+      const filter = document.getElementById("adm-reports-filter")?.value || "all";
+      const list = cachedQuestionReports.filter(r => {
+        if (filter === "pending") return r.status !== "resolved";
+        if (filter === "resolved") return r.status === "resolved";
+        return true;
+      });
+      if (list.length === 0) {
+        container.innerHTML = `<div class="text-center text-xs text-slate-400 py-8">هیچ گزارشی در این دسته‌بندی ثبت نشده است.</div>`;
+        return;
+      }
+      container.innerHTML = list.map(r => {
+        const isResolved = r.status === "resolved";
+        const dateStr = r.createdAt ? new Date(r.createdAt).toLocaleString("fa-IR") : "";
+        return `
+          <div class="p-3.5 rounded-2xl bg-slate-900/90 border ${isResolved ? "border-emerald-500/30 opacity-80" : "border-rose-500/35"} space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded-lg text-[10px] font-black ${isResolved ? "bg-emerald-500/20 text-emerald-300" : "bg-rose-500/20 text-rose-300"}">${isResolved ? "✅ برطرف شده" : "⏳ در انتظار بررسی"}</span>
+                <span class="px-2 py-0.5 rounded-lg bg-indigo-500/20 text-indigo-300 text-[10px] font-black">${escapeHtml(r.poolLabel || "سوال")}</span>
+                <span class="text-[10px] text-slate-400">👤 ${escapeHtml(r.reporterName || "داوطلب")} • ${dateStr}</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="adminQuickEditReportedQuestion('${r.id}')" class="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500 text-amber-300 hover:text-slate-950 border border-amber-500/30 text-[10px] font-black transition">✏️ ویرایش سریع سوال</button>
+                <button type="button" onclick="adminMarkReportResolved('${r.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-600/20 hover:bg-emerald-600 text-emerald-300 hover:text-white text-[10px] font-black transition">${isResolved ? "↩️ بازگشایی" : "✅ برطرف شد"}</button>
+                <button type="button" onclick="adminDeleteReport('${r.id}')" class="px-2 py-1 rounded-lg bg-rose-600/20 hover:bg-rose-600 text-rose-400 hover:text-white text-[10px] font-black transition">🗑️</button>
+              </div>
+            </div>
+            <div class="text-xs font-black text-amber-300">علت گزارش: ${escapeHtml(r.reason)}</div>
+            ${r.details ? `<div class="text-xs text-slate-300 bg-slate-950/70 p-2 rounded-xl border border-slate-800">💬 توضیح دانش‌آموز: ${escapeHtml(r.details)}</div>` : ""}
+            <div class="text-xs font-bold text-white leading-relaxed bg-slate-950/50 p-2.5 rounded-xl border border-slate-800">${escapeHtml(r.q)}</div>
+          </div>
+        `;
+      }).join("");
     }
 
     function adminAddTelegramId() {
@@ -6467,8 +7248,28 @@
 
             const localStagesCount = getTotalDefeatedBossStagesCount();
             const mergedStagesCount = Object.values(mergedStages).reduce((s, arr) => s + arr.length, 0);
+            const cloudAdminTs = Number(cloudJson.adminUpdatedAt) || 0;
+            const localAdminTs = Number(state.adminUpdatedAt) || 0;
 
-            if (cloudXp > state.xp || mergedGoftars.length > (state.completedGoftars || []).length || mergedBosses.length > (state.defeatedBosses || []).length || mergedStagesCount > localStagesCount) {
+            if (cloudAdminTs > localAdminTs) {
+              state = {
+                ...DEFAULT_STATE,
+                ...cloudJson,
+                userId: tgUserId,
+                isRegistered: true,
+                firstName: fName,
+                lastName: lName,
+                username: fullName,
+                xp: cloudXp,
+                coins: Number(data.coins) ?? 25,
+                streak: Number(data.streak) || 1,
+                adminUpdatedAt: cloudAdminTs,
+                defeatedBossStages: normalizeDefeatedBossStages(cloudJson.defeatedBossStages, cloudJson.defeatedBosses || [])
+              };
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+              saveUserToLocalRegistry();
+              renderAll();
+            } else if (cloudXp > state.xp || mergedGoftars.length > (state.completedGoftars || []).length || mergedBosses.length > (state.defeatedBosses || []).length || mergedStagesCount > localStagesCount) {
               state = {
                 ...DEFAULT_STATE,
                 ...cloudJson,
@@ -6786,11 +7587,18 @@
 
     function awardRewards(xpGain, coinGain, reason = "") {
       const has2xBoost = Number(state.xpBoostUntil || 0) > Date.now();
-      const finalXpGain = has2xBoost ? xpGain * 2 : xpGain;
-      const prevLevel = Math.floor(state.xp / 200) + 1;
+      const globalMult = Math.max(0.5, Number(getScoringCfg().globalXpMultiplier) || 1);
+      const finalXpGain = Math.round(xpGain * globalMult * (has2xBoost ? 2 : 1));
+      if (finalXpGain <= 0 && coinGain <= 0) {
+        saveState();
+        updateHUD();
+        renderDailyQuests();
+        return;
+      }
+      const prevLevel = calcLevelFromXp(state.xp);
       state.xp += finalXpGain;
       state.coins += coinGain;
-      const newLevel = Math.floor(state.xp / 200) + 1;
+      const newLevel = calcLevelFromXp(state.xp);
       saveState();
       updateHUD();
       renderDailyQuests();
@@ -6803,6 +7611,20 @@
       }
       if (typeof checkAndUnlockAchievements === "function") {
         checkAndUnlockAchievements();
+      }
+    }
+
+    function deductPenalty(xpLoss, reason = "") {
+      if (getScoringCfg().disableAllNegativeXp) return;
+      const loss = Math.max(0, Number(xpLoss) || 0);
+      if (loss <= 0 || !state) return;
+      const actualLoss = Math.min(Number(state.xp) || 0, loss);
+      if (actualLoss <= 0) return;
+      state.xp = Math.max(0, (Number(state.xp) || 0) - actualLoss);
+      saveState();
+      updateHUD();
+      if (reason) {
+        showToast(`${reason} (-${actualLoss} XP)`, "rose");
       }
     }
 
@@ -6927,8 +7749,9 @@
 
     function updateHUD() {
       checkUserBanStatus();
-      const level = Math.floor(state.xp / 200) + 1;
-      const pct = Math.max(5, Math.round(((state.xp % 200) / 200) * 100));
+      const xpPerLvl = getXpPerLevel();
+      const level = calcLevelFromXp(state.xp);
+      const pct = Math.max(5, Math.round(((state.xp % xpPerLvl) / xpPerLvl) * 100));
       const titleText = getUserDisplayTitle(state);
       const frameClass = getFrameCssClass(state.equippedFrame);
 
@@ -8896,7 +9719,9 @@ root.add(g);
       } else {
         gheydState.wrong++;
         gheydState.combo = 0;
-        gheydState.lastFeedback = { ok: false, text: `❌ دقت کن! ${item.exp}` };
+        gheydState.score = Math.max(0, (gheydState.score || 0) - 5);
+        gheydState.lastFeedback = { ok: false, text: `❌ دقت کن! (-۵ امتیاز) ${item.exp}` };
+        deductPenalty(getScoringCfg().gheydWrongPenaltyXp, "پاسخ نادرست در قیدنامه");
         playSound("wrong");
         triggerHaptic("wrong");
       }
@@ -8915,9 +9740,21 @@ root.add(g);
       gheydState = null;
 
       state.dailyArenaPlayed = (state.dailyArenaPlayed || 0) + 1;
-      const earnedXp = g.correct * 12 + g.maxCombo * 5 + 15;
-      const earnedCoins = Math.max(3, g.correct * 2 + Math.floor(g.maxCombo / 2));
-      awardRewards(earnedXp, earnedCoins, `پایان قیدنامه سرعتی! (+${earnedXp} XP و +${earnedCoins} 🧬)`);
+      const sc = getScoringCfg();
+      const ghWrongPenalty = sc.disableAllNegativeXp ? 0 : sc.gheydWrongPenaltyXp;
+      const earnedXp = g.correct > 0
+        ? Math.max(0, g.correct * sc.gheydXpPerCorrect + g.maxCombo * sc.gheydComboBonusXp - g.wrong * ghWrongPenalty)
+        : 0;
+      const earnedCoins = earnedXp > 0
+        ? Math.max(0, g.correct * sc.gheydCoinsPerCorrect + Math.floor(g.maxCombo / 3) - (sc.disableAllNegativeXp ? 0 : Math.floor(g.wrong / 2)))
+        : 0;
+      if (earnedXp > 0 || earnedCoins > 0) {
+        awardRewards(earnedXp, earnedCoins, `پایان قیدنامه سرعتی! (+${earnedXp} XP و +${earnedCoins} 🧬)`);
+      } else {
+        saveState();
+        updateHUD();
+        showToast("در این دور امتیازی کسب نشد؛ روی دقت پاسخ‌ها تمرکز کن!", "amber");
+      }
 
       const container = g.host === "arena"
         ? document.getElementById("arena-gameplay")
@@ -8965,6 +9802,7 @@ root.add(g);
       if (!container) return;
 
       const item = gheydState.pool[gheydState.idx % gheydState.pool.length];
+      registerReportableQuestion("gheydnameh", { poolType: "gheydnameh", poolLabel: `قیدنامه سرعتی (فصل ${item.chapId || 1})`, chapId: item.chapId || 1, q: item.statement, options: ["درست", "نادرست"], answer: item.isTrue ? 0 : 1, exp: item.exp || "" });
       const exitAction = gheydState.host === "arena"
         ? "clearGheydTimer(); gheydState=null; exitArena();"
         : "clearGheydTimer(); gheydState=null; renderChapterGheydnamehIntro();";
@@ -8984,6 +9822,9 @@ root.add(g);
           <div class="p-6 rounded-3xl bg-slate-900/95 border border-amber-500/30 min-h-[140px] flex flex-col items-center justify-center text-center shadow-inner">
             <span class="text-[10px] font-black text-amber-400 mb-2">فصل ${item.chapId} • به قیدهای جمله دقت کن!</span>
             <p class="text-base sm:text-lg font-black leading-relaxed text-white">${item.statement}</p>
+            <div class="pt-1 flex justify-end">
+              <button type="button" onclick="openQuestionReportModal('gheydnameh')" class="px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 text-[10px] font-black transition">🚩 گزارش اشکال</button>
+            </div>
           </div>
 
           <div class="grid grid-cols-2 gap-3.5">
@@ -9100,7 +9941,7 @@ root.add(g);
           <div class="pt-1 space-y-2.5">
             ${isDone
               ? `<button disabled class="w-full py-2.5 rounded-2xl bg-emerald-500/10 text-emerald-400 text-xs font-black cursor-default">امتیاز این گفتار دریافت شده است ✨</button>`
-              : `<button onclick="completeGoftar('${g.id}')" class="w-full py-3 rounded-2xl bg-gradient-to-l from-emerald-600 to-teal-600 hover:opacity-95 text-white text-xs font-black shadow-md transition">✅ تکمیل مطالعه ${`گفتار ${toPersianDigits(currentGoftarIndex + 1)}`} (+45 XP و +12 🧬)</button>`
+              : `<button onclick="completeGoftar('${g.id}')" class="w-full py-3 rounded-2xl bg-gradient-to-l from-emerald-600 to-teal-600 hover:opacity-95 text-white text-xs font-black shadow-md transition">✅ تکمیل مطالعه ${`گفتار ${toPersianDigits(currentGoftarIndex + 1)}`} (+${getScoringCfg().goftarCompleteXp} XP و +${getScoringCfg().goftarCompleteCoins} 🧬)</button>`
             }
 
             ${gCount > 1 ? `
@@ -9147,7 +9988,7 @@ root.add(g);
       state.completedGoftars.push(goftarId);
       state.dailyGoftars = (state.dailyGoftars || 0) + 1;
       playSound("win");
-      awardRewards(45, 12, "گفتار با موفقیت مطالعه شد!");
+      const _gsc = getScoringCfg(); awardRewards(_gsc.goftarCompleteXp, _gsc.goftarCompleteCoins, "گفتار با موفقیت مطالعه شد!");
       renderChapterNotes();
     }
 
@@ -9481,8 +10322,9 @@ root.add(g);
           if (chapQuizScore > prevBest) {
             state.chapterQuizScores[chap.id] = chapQuizScore;
           }
-          const xpReward = chapQuizScore * 20 + 25;
-          const coinReward = chapQuizScore * 5 + 5;
+          const _csc = getScoringCfg();
+          const xpReward = chapQuizScore > 0 ? chapQuizScore * _csc.chapQuizXpPerCorrect + _csc.chapQuizBonusXp : 0;
+          const coinReward = chapQuizScore > 0 ? chapQuizScore * _csc.chapQuizCoinsPerCorrect + _csc.chapQuizBonusCoins : 0;
           awardRewards(xpReward, coinReward, "پایان آزمونک ۱۰ تستی!");
         }
 
@@ -9532,6 +10374,7 @@ root.add(g);
       }
 
       const qObj = questions[chapQuizIdx];
+      registerReportableQuestion("chap_quiz", { poolType: "chapter_quiz", poolLabel: `آزمونک ${chap.title}`, chapId: chap.id, q: qObj.q, options: qObj.options, answer: qObj.answer, exp: qObj.exp || "" });
       const timerPct = Math.min(100, Math.round((chapQuizTimeLeft / CHAP_QUIZ_DURATION) * 100));
       const isLowTime = chapQuizTimeLeft <= 60;
 
@@ -9554,7 +10397,10 @@ root.add(g);
           ${renderQuizPowerupsBar("chap")}
 
           ${qObj.extraChapTitle ? `<span class="inline-block px-2.5 py-0.5 rounded-lg bg-indigo-500/15 text-indigo-400 text-[10px] font-black">سوال ترکیبی از ${qObj.extraChapTitle}</span>` : ""}
-          <p class="text-sm sm:text-base font-black leading-relaxed">${qObj.q}</p>
+          <div class="flex items-start justify-between gap-2">
+            <p class="text-sm sm:text-base font-black leading-relaxed flex-1">${escapeHtml(qObj.q)}</p>
+            <button type="button" onclick="openQuestionReportModal('chap_quiz')" title="گزارش اشکال این سوال" class="shrink-0 px-2.5 py-1 rounded-xl bg-rose-500/15 hover:bg-rose-500/30 text-rose-400 text-[10px] font-black transition">🚩 گزارش اشکال</button>
+          </div>
           ${renderQuestionImageBlock(qObj)}
           <div class="space-y-2.5" id="chap-quiz-options">
             ${qObj.options.map((opt, idx) => `
@@ -9610,6 +10456,7 @@ root.add(g);
         if (!state.wrongQuestions.some(w => w.q === qObj.q)) {
           state.wrongQuestions.push({ ...qObj, chapId: currentChapterId });
         }
+        deductPenalty(getScoringCfg().chapQuizWrongPenaltyXp, "پاسخ نادرست در آزمونک");
         playSound("wrong");
         buttons[chosenIdx].className = "w-full text-right p-3.5 rounded-2xl bg-rose-500/20 border border-rose-500 text-rose-400 text-xs sm:text-sm font-black animate-shake";
         buttons[qObj.answer].className = "w-full text-right p-3.5 rounded-2xl bg-emerald-500/20 border border-emerald-500 text-emerald-400 text-xs sm:text-sm font-black";
@@ -9891,7 +10738,7 @@ root.add(g);
         if (!state.rewardedFlashcards.includes(card.id)) {
           state.rewardedFlashcards.push(card.id);
           playSound("correct");
-          awardRewards(15, 4, `بلدم ✅ کارت به جعبه ${meta.box} لایتنر رفت! (+15 XP)`);
+          const _fsc = getScoringCfg(); awardRewards(_fsc.flashcardKnownXp, _fsc.flashcardKnownCoins, `بلدم ✅ کارت به جعبه ${meta.box} لایتنر رفت!`);
         } else {
           saveState();
           playSound("correct");
@@ -10171,6 +11018,7 @@ root.add(g);
       }
 
       const qObj = bossQuestions[bossIdx];
+      registerReportableQuestion("boss_fight", { poolType: "boss_fight", poolLabel: `باس‌فایت ${chap.title} (مرحله ${activeBossStage})`, chapId: chap.id, q: qObj.q, options: qObj.options, answer: qObj.answer, exp: qObj.exp || "" });
       container.innerHTML = `
         <div class="space-y-4 animate-pop">
           <div class="flex items-center justify-between gap-2">
@@ -10192,7 +11040,10 @@ root.add(g);
             </div>
           </div>
 
-          <p class="text-sm sm:text-base font-black leading-relaxed">${qObj.q}</p>
+          <div class="flex items-start justify-between gap-2">
+            <p class="text-sm sm:text-base font-black leading-relaxed flex-1">${escapeHtml(qObj.q)}</p>
+            <button type="button" onclick="openQuestionReportModal('boss_fight')" title="گزارش اشکال این سوال" class="shrink-0 px-2.5 py-1 rounded-xl bg-rose-500/15 hover:bg-rose-500/30 text-rose-400 text-[10px] font-black transition">🚩 گزارش اشکال</button>
+          </div>
           ${renderQuestionImageBlock(qObj)}
           <div class="space-y-2.5" id="boss-options">
             ${qObj.options.map((opt, idx) => `<button onclick="answerBossFight(${idx})" class="w-full text-right p-3.5 rounded-2xl bg-slate-200/70 dark:bg-slate-900 border border-slate-300/60 dark:border-slate-800 hover:border-rose-500 text-xs sm:text-sm font-bold transition">${idx + 1}) ${opt}</button>`).join("")}
@@ -10222,6 +11073,7 @@ root.add(g);
         bossHp = (bossIdx + 1 >= bossQuestions.length) ? 0 : Math.max(0, bossHp - dmg);
       } else {
         if (!state.wrongQuestions.some(w => w.q === qObj.q)) state.wrongQuestions.push({ ...qObj, chapId: currentChapterId });
+        deductPenalty(getScoringCfg().bossWrongPenaltyXp, "پاسخ نادرست در باس‌فایت");
         playSound("wrong");
         buttons[chosenIdx].className = "w-full text-right p-3.5 rounded-2xl bg-rose-500/25 border border-rose-500 text-rose-400 text-xs sm:text-sm font-black animate-shake";
         buttons[qObj.answer].className = "w-full text-right p-3.5 rounded-2xl bg-emerald-500/25 border border-emerald-500 text-emerald-400 text-xs sm:text-sm font-black";
@@ -10291,10 +11143,13 @@ root.add(g);
     }
 
     function applyDuelXpChange(xpDelta, coinGain = 0, reason = "") {
-      const prevLevel = Math.floor(state.xp / 200) + 1;
+      const sc = getScoringCfg();
+      if (xpDelta < 0 && sc.disableAllNegativeXp) xpDelta = 0;
+      if (xpDelta > 0) xpDelta = Math.round(xpDelta * Math.max(0.5, Number(sc.globalXpMultiplier) || 1));
+      const prevLevel = calcLevelFromXp(state.xp);
       state.xp = Math.max(0, (Number(state.xp) || 0) + xpDelta);
       state.coins = Math.max(0, (Number(state.coins) || 0) + coinGain);
-      const newLevel = Math.floor(state.xp / 200) + 1;
+      const newLevel = calcLevelFromXp(state.xp);
       saveState();
       updateHUD();
       renderDailyQuests();
@@ -11547,7 +12402,7 @@ root.add(g);
                     <div class="flex items-center gap-2 min-w-0">
                       ${renderFramedAvatarHtml(p.avatar || "🧬", p.equippedFrame || "frame_none", "w-8 h-8 text-base")}
                       <div class="min-w-0">
-                        <div class="text-xs font-black text-white truncate">${p.username} ${p.userId === meta.hostId ? "👑" : ""}</div>
+                        <div class="text-xs font-black text-white truncate">${escapeHtml(p.username)} ${p.userId === meta.hostId ? "👑" : ""}</div>
                         <div class="text-[10px] font-bold ${isInvited ? "text-slate-400" : (p.ready ? "text-emerald-400" : "text-amber-400")}">
                           ${isInvited ? "📨 در انتظار قبول دعوت..." : (p.ready ? "آماده ✅" : "در انتظار آمادگی ⏳")}
                         </div>
@@ -11636,16 +12491,17 @@ root.add(g);
                 timeSec: Number(((arenaState.myTotalTimeMs || 0) / 1000).toFixed(1))
               });
             }
+            const _dsc = getScoringCfg();
             if (isDraw) {
               playSound("win");
-              applyDuelXpChange(80, 10, "تساوی در دوئل تیمی!");
+              applyDuelXpChange(_dsc.duelDrawXp, _dsc.duelDrawCoins, "تساوی در دوئل تیمی!");
             } else if (iWon) {
-              const winXp = isMvp ? 210 : 180;
+              const winXp = isMvp ? _dsc.duelMvpWinXp : _dsc.duelOnlineWinXp;
               playSound("duel_win");
-              applyDuelXpChange(winXp, 25, isMvp ? "پیروزی تیمی + ستاره میدان (MVP)!" : "پیروزی در دوئل تیمی!");
+              applyDuelXpChange(winXp, _dsc.duelOnlineWinCoins, isMvp ? "پیروزی تیمی + ستاره میدان (MVP)!" : "پیروزی در دوئل تیمی!");
             } else {
               playSound("duel_lose");
-              applyDuelXpChange(-30, 0, "شکست در دوئل تیمی");
+              applyDuelXpChange(-Math.abs(_dsc.duelOnlineLosePenaltyXp), 0, "شکست در دوئل تیمی");
             }
             activeOnlineDuel = null;
           }
@@ -11669,7 +12525,7 @@ root.add(g);
                         ${renderFramedAvatarHtml(p.avatar || "🧬", p.equippedFrame || "frame_none", "w-8 h-8 text-base")}
                         <div class="min-w-0">
                           <div class="text-xs font-black text-white truncate flex items-center gap-1.5">
-                            <span>${p.username}</span>
+                            <span>${escapeHtml(p.username)}</span>
                             <span class="px-1.5 py-0.2 rounded text-[9px] ${p.team === "blue" ? "bg-sky-500/20 text-sky-300" : "bg-rose-500/20 text-rose-300"}">${p.team === "blue" ? "آبی 🔵" : "قرمز 🔴"}</span>
                           </div>
                           <div class="text-[10px] font-bold ${pDone ? "text-emerald-400" : "text-amber-400 animate-pulse"}">
@@ -11747,10 +12603,11 @@ root.add(g);
               timeSec: Number((myTimeMs / 1000).toFixed(1))
             });
           }
+          const _dsc1 = getScoringCfg();
           if (!arenaState.isOnlineLive) {
             if (outcome === "win") {
               playSound("duel_win");
-              applyDuelXpChange(120, 15, "پیروزی در تمرین دوئل!");
+              applyDuelXpChange(_dsc1.duelPracticeWinXp, _dsc1.duelPracticeWinCoins, "پیروزی در تمرین دوئل!");
             } else {
               playSound("duel_lose");
               applyDuelXpChange(30, 5, "پایان تمرین دوئل");
@@ -11758,10 +12615,10 @@ root.add(g);
           } else {
             if (outcome === "win") {
               playSound("duel_win");
-              applyDuelXpChange(180, 25, "پیروزی در دوئل آنلاین ۱ به ۱!");
+              applyDuelXpChange(_dsc1.duelOnlineWinXp, _dsc1.duelOnlineWinCoins, "پیروزی در دوئل آنلاین ۱ به ۱!");
             } else {
               playSound("duel_lose");
-              applyDuelXpChange(-30, 0, "شکست در دوئل آنلاین ۱ به ۱");
+              applyDuelXpChange(-Math.abs(_dsc1.duelOnlineLosePenaltyXp), 0, "شکست در دوئل آنلاین ۱ به ۱");
             }
           }
         }
@@ -11815,7 +12672,7 @@ root.add(g);
                     <span class="text-xs font-black w-5 text-center">${idx === 0 ? "🥇" : "🥈"}</span>
                     ${renderFramedAvatarHtml(p.avatar, p.frame, "w-8 h-8 text-base")}
                     <div class="min-w-0">
-                      <div class="text-xs font-black text-white truncate">${p.username}</div>
+                      <div class="text-xs font-black text-white truncate">${escapeHtml(p.username)}</div>
                       <div class="text-[10px] font-bold ${p.done ? "text-emerald-400" : "text-amber-400"}">
                         ${p.done ? `✅ پایان یافت • ${p.score}/5 صحیح • ⏱️ ${(p.timeMs / 1000).toFixed(1)}s` : `⏳ در حال پاسخ (${arenaState.rivalProgress || 0}/5)`}
                       </div>
@@ -11837,8 +12694,9 @@ root.add(g);
         if (arenaState.streakCount > state.survivalBest) {
           state.survivalBest = arenaState.streakCount;
         }
-        const xp = arenaState.streakCount * 25 + 20;
-        const coins = arenaState.streakCount * 5 + 5;
+        const _ssc = getScoringCfg();
+        const xp = arenaState.streakCount > 0 ? arenaState.streakCount * _ssc.survivalXpPerStreak + 5 : 0;
+        const coins = arenaState.streakCount > 0 ? arenaState.streakCount * _ssc.survivalCoinsPerStreak + 1 : 0;
         playSound("win");
         awardRewards(xp, coins, `رکورد بقا: ${arenaState.streakCount} پاسخ صحیح!`);
         container.innerHTML = `
@@ -11856,7 +12714,7 @@ root.add(g);
         state.dailyArenaPlayed = (state.dailyArenaPlayed || 0) + 1;
         const pct = Math.round((arenaState.correctCount / 9) * 100);
         playSound("win");
-        awardRewards(arenaState.correctCount * 30 + 30, arenaState.correctCount * 6 + 10, "کارنامه آزمون جامع صادر شد!");
+        const _ksc = getScoringCfg(); awardRewards(arenaState.correctCount > 0 ? arenaState.correctCount * _ksc.konkoorXpPerCorrect + 5 : 0, arenaState.correctCount > 0 ? arenaState.correctCount * _ksc.konkoorCoinsPerCorrect + 2 : 0, "کارنامه آزمون جامع صادر شد!");
         const kHistory = Array.isArray(arenaState.history) ? arenaState.history : [];
         container.innerHTML = `
           <div class="text-center space-y-4 py-4 animate-pop">
@@ -11974,6 +12832,7 @@ root.add(g);
         `;
       }
 
+      registerReportableQuestion("arena", { poolType: arenaState.mode || "duel", poolLabel: `آرنا (${arenaState.mode === "duel" ? "دوئل" : arenaState.mode === "survival" ? "بقا" : "کنکور جامع"})`, chapId: qObj.chapId || 1, q: qObj.q, options: qObj.options, answer: qObj.answer, exp: qObj.exp || "" });
       container.innerHTML = `
         <div class="space-y-4 animate-pop">
           <div class="flex justify-between items-center">
@@ -11982,7 +12841,10 @@ root.add(g);
           </div>
           ${statusHeader}
           ${renderQuizPowerupsBar("arena")}
-          <p class="text-sm sm:text-base font-black leading-relaxed">${qObj.q}</p>
+          <div class="flex items-start justify-between gap-2">
+            <p class="text-sm sm:text-base font-black leading-relaxed flex-1">${escapeHtml(qObj.q)}</p>
+            <button type="button" onclick="openQuestionReportModal('arena')" title="گزارش اشکال این سوال" class="shrink-0 px-2.5 py-1 rounded-xl bg-rose-500/15 hover:bg-rose-500/30 text-rose-400 text-[10px] font-black transition">🚩 گزارش اشکال</button>
+          </div>
           ${renderQuestionImageBlock(qObj)}
           <div class="space-y-2.5" id="arena-options">
             ${qObj.options.map((opt, idx) => `
@@ -12218,7 +13080,7 @@ root.add(g);
         return `
           <div class="flex flex-col items-center text-center">
             <div class="mb-1">${renderFramedAvatarHtml(u.avatar, u.equippedFrame, "w-10 h-10 text-xl")}</div>
-            <div class="text-[11px] font-black truncate max-w-[95px]">${u.username}</div>
+            <div class="text-[11px] font-black truncate max-w-[95px]">${escapeHtml(u.username)}</div>
             <div class="user-title-badge !text-[9px] !px-1.5 !py-0.5 truncate max-w-[95px] mb-1">${u.equippedTitle}</div>
             <div class="text-[10px] font-bold text-emerald-400 mb-1.5">${u.xp} XP</div>
             <div class="w-full ${heights[rank]} rounded-t-2xl border-t border-x flex flex-col items-center justify-center">
@@ -12237,7 +13099,7 @@ root.add(g);
               <span class="w-6 text-center text-xs font-black text-slate-400 shrink-0">#${idx + 1}</span>
               ${renderFramedAvatarHtml(u.avatar, u.equippedFrame, "w-9 h-9 text-lg")}
               <div class="min-w-0 flex flex-col items-start">
-                <span class="text-xs sm:text-sm font-black truncate max-w-[150px] sm:max-w-[220px]">${u.username} ${isMe ? "(شما)" : ""}</span>
+                <span class="text-xs sm:text-sm font-black truncate max-w-[150px] sm:max-w-[220px]">${escapeHtml(u.username)} ${isMe ? "(شما)" : ""}</span>
                 <span class="user-title-badge !text-[10px] truncate max-w-[150px]">${u.equippedTitle}</span>
               </div>
             </div>
@@ -13114,7 +13976,7 @@ root.add(g);
     // 10. TAB 5: PROFILE & DIALOGS
     // =====================================================================
     function renderProfile() {
-      const level = Math.floor(state.xp / 200) + 1;
+      const level = calcLevelFromXp(state.xp);
       const league = getLeagueInfo(state.xp);
       const accuracy = state.totalAnswered > 0 ? Math.round((state.totalCorrect / state.totalAnswered) * 100) : 0;
 
@@ -14065,8 +14927,9 @@ root.add(g);
       if (!container || !diagState) return;
 
       if (diagState.idx >= diagState.items.length) {
-        const xp = diagState.score * 25 + 25;
-        const coins = diagState.score * 6 + 6;
+        const _dgsc = getScoringCfg();
+        const xp = diagState.score > 0 ? diagState.score * _dgsc.diagXpPerCorrect + 5 : 0;
+        const coins = diagState.score > 0 ? diagState.score * _dgsc.diagCoinsPerCorrect + 2 : 0;
         playSound("win");
         awardRewards(xp, coins, "پایان چالش شکل‌شناسی کتاب درسی!");
         container.innerHTML = `
@@ -14085,6 +14948,7 @@ root.add(g);
       }
 
       const item = diagState.items[diagState.idx];
+      registerReportableQuestion("diagram", { poolType: "diagram", poolLabel: `چالش شکل‌شناسی (${item.title || ""})`, chapId: item.chapId || 1, q: item.q, options: item.options, answer: item.answer, exp: item.exp || "" });
       container.innerHTML = `
         <div class="space-y-4 animate-pop">
           <div class="flex items-center justify-between text-xs font-black">
@@ -14095,7 +14959,10 @@ root.add(g);
           <div class="p-2 rounded-2xl bg-slate-900/60 border border-sky-500/30">
             ${item.svg}
           </div>
-          <p class="text-sm sm:text-base font-black leading-relaxed">${item.q}</p>
+          <div class="flex items-start justify-between gap-2">
+            <p class="text-sm sm:text-base font-black leading-relaxed flex-1">${item.q}</p>
+            <button type="button" onclick="openQuestionReportModal('diagram')" class="shrink-0 px-2.5 py-1 rounded-xl bg-rose-500/15 hover:bg-rose-500/30 text-rose-400 text-[10px] font-black transition">🚩 گزارش اشکال</button>
+          </div>
           <div class="space-y-2" id="diag-options">
             ${item.options.map((opt, idx) => `
               <button onclick="answerDiagramChallenge(${idx})" class="w-full text-right p-3.5 rounded-2xl bg-slate-200/70 dark:bg-slate-900 border border-slate-300/60 dark:border-slate-800 hover:border-sky-500 text-xs sm:text-sm font-bold transition">${idx + 1}) ${opt}</button>
@@ -14263,8 +15130,8 @@ root.add(g);
       matchState = null;
 
       state.dailyArenaPlayed = (state.dailyArenaPlayed || 0) + 1;
-      const xp = m.matchesCount * 10 + 15;
-      const coins = Math.max(4, Math.floor(m.matchesCount * 2.5));
+      const xp = m.matchesCount > 0 ? m.matchesCount * 4 + 5 : 0;
+      const coins = m.matchesCount > 0 ? Math.max(1, Math.floor(m.matchesCount * 1)) : 0;
       awardRewards(xp, coins, "پایان بازی جفت‌سازی سریع!");
 
       const container = document.getElementById("arena-gameplay");
@@ -14449,6 +15316,7 @@ root.add(g);
       const container = document.getElementById("arena-gameplay");
       if (!container || !mockExamState) return;
       const q = mockExamState.questions[mockExamState.idx];
+      registerReportableQuestion("mock_exam", { poolType: "chapter_quiz", poolLabel: `شبیه‌ساز آزمون (فصل ${q.chapId})`, chapId: q.chapId || 1, q: q.q, options: q.options, answer: q.answer, exp: q.exp || "" });
       const chosen = mockExamState.answers[mockExamState.idx];
       const m = Math.floor(mockExamState.timeLeft / 60);
       const s = mockExamState.timeLeft % 60;
@@ -14471,7 +15339,10 @@ root.add(g);
           </div>
 
           <div class="p-4 rounded-2xl bg-slate-900/90 border border-slate-800 space-y-1">
-            <div class="text-[10px] font-black text-emerald-400">سوال ${mockExamState.idx + 1} از ${mockExamState.questions.length} • فصل ${q.chapId}: ${q.chapTitle}</div>
+            <div class="flex items-center justify-between gap-2">
+              <div class="text-[10px] font-black text-emerald-400">سوال ${mockExamState.idx + 1} از ${mockExamState.questions.length} • فصل ${q.chapId}: ${q.chapTitle}</div>
+              <button type="button" onclick="openQuestionReportModal('mock_exam')" class="px-2 py-0.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 text-[10px] font-black transition">🚩 گزارش اشکال</button>
+            </div>
             <p class="text-sm sm:text-base font-black leading-relaxed text-white">${q.q}</p>
           </div>
 
@@ -14550,8 +15421,9 @@ root.add(g);
         };
         saveState();
       }
-      const xp = Math.max(20, correct * 18 + 20);
-      const coins = Math.max(5, correct * 4 + 5);
+      const _msc = getScoringCfg();
+      const xp = correct > 0 ? Math.max(5, correct * _msc.mockXpPerCorrect + 5) : 0;
+      const coins = correct > 0 ? Math.max(1, correct * _msc.mockCoinsPerCorrect + 2) : 0;
       playSound("win");
       awardRewards(xp, coins, mockExamState.classExamCode ? `پایان آزمون کلاس ${mockExamState.classExamCode}!` : "پایان شبیه‌ساز آزمون!");
 
@@ -14695,7 +15567,7 @@ root.add(g);
       if (!container || !globalWrongState) return;
       if (globalWrongState.idx >= globalWrongState.items.length) {
         playSound("win");
-        awardRewards(globalWrongState.fixed * 15 + 15, globalWrongState.fixed * 3 + 3, "پایان تمرین دفترچه خطاها!");
+        const _wsc = getScoringCfg(); awardRewards(globalWrongState.fixed > 0 ? globalWrongState.fixed * _wsc.wrongPracticeXpPerFix + 5 : 0, globalWrongState.fixed > 0 ? globalWrongState.fixed * _wsc.wrongPracticeCoinsPerFix + 1 : 0, "پایان تمرین دفترچه خطاها!");
         container.innerHTML = `
           <div class="text-center space-y-4 py-4 animate-pop">
             <div class="text-5xl">📓</div>
@@ -14708,6 +15580,7 @@ root.add(g);
         return;
       }
       const item = globalWrongState.items[globalWrongState.idx];
+      registerReportableQuestion("wrong_notebook", { poolType: "chapter_quiz", poolLabel: `دفترچه خطاها (فصل ${item.chapId || 1})`, chapId: item.chapId || 1, q: item.q, options: item.options, answer: item.answer, exp: item.exp || "" });
       container.innerHTML = `
         <div class="space-y-4 animate-pop">
           <div class="flex items-center justify-between text-xs font-black">
@@ -14715,7 +15588,10 @@ root.add(g);
             <span class="text-rose-400">دفترچه خطاها • فصل ${item.chapId || 1}</span>
             <span class="text-emerald-400">${globalWrongState.idx + 1}/${globalWrongState.items.length}</span>
           </div>
-          <p class="text-sm sm:text-base font-black leading-relaxed">${item.q}</p>
+          <div class="flex items-start justify-between gap-2">
+            <p class="text-sm sm:text-base font-black leading-relaxed flex-1">${item.q}</p>
+            <button type="button" onclick="openQuestionReportModal('wrong_notebook')" class="shrink-0 px-2.5 py-1 rounded-xl bg-rose-500/15 hover:bg-rose-500/30 text-rose-400 text-[10px] font-black transition">🚩 گزارش اشکال</button>
+          </div>
           <div class="space-y-2" id="gwrong-opts">
             ${(item.options || []).map((opt, oIdx) => `
               <button onclick="answerGlobalWrongPractice(${oIdx})" class="w-full text-right p-3.5 rounded-2xl bg-slate-900 border border-slate-800 hover:border-rose-500 text-xs sm:text-sm font-bold transition">${oIdx + 1}) ${opt}</button>
@@ -14779,7 +15655,7 @@ root.add(g);
       const box = document.getElementById("cca-results");
       if (!box) return;
 
-      const gheydList = (typeof GHEYDNAMEH_DEFAULT !== "undefined" ? GHEYDNAMEH_DEFAULT : []).filter(g => {
+      const gheydList = (typeof GHEYDNAMEH_BANK !== "undefined" ? GHEYDNAMEH_BANK : []).filter(g => {
         const matchChap = g.chapId === chapA || (chapB === 0 ? g.chapId !== chapA : g.chapId === chapB);
         if (!matchChap) return false;
         return !kw || g.statement.includes(kw) || (g.exp && g.exp.includes(kw));
@@ -14796,8 +15672,8 @@ root.add(g);
             <span class="${g.chapId === chapA ? "text-amber-400" : "text-sky-400"}">فصل ${g.chapId}</span>
             <span class="${g.isTrue ? "text-emerald-400" : "text-rose-400"}">${g.isTrue ? "درست ✅" : "نادرست ❌"}</span>
           </div>
-          <div class="text-xs font-black text-white leading-relaxed">${g.statement}</div>
-          ${g.exp ? `<div class="text-[11px] text-slate-300 leading-relaxed">💡 ${g.exp}</div>` : ""}
+          <div class="text-xs font-black text-white leading-relaxed">${escapeHtml(g.statement)}</div>
+          ${g.exp ? `<div class="text-[11px] text-slate-300 leading-relaxed">💡 ${escapeHtml(g.exp)}</div>` : ""}
         </div>
       `).join("");
     }
@@ -15963,10 +16839,10 @@ root.add(g);
         try {
           const el = document.getElementById("welcome-greeting-text");
           if (!el) return;
-          const raw = localStorage.getItem("zistsolo11_state_v1") || localStorage.getItem("zistsolo_state");
+          const raw = localStorage.getItem("biosolo11_state_v2") || localStorage.getItem("zistsolo11_state_v1") || localStorage.getItem("zistsolo_state");
           if (raw) {
             const parsed = JSON.parse(raw);
-            const name = parsed && parsed.user && parsed.user.name ? parsed.user.name.trim() : "";
+            const name = parsed ? String(parsed.username || (parsed.user && parsed.user.name) || "").trim() : "";
             if (name) {
               el.textContent = `خوش برگشتی، ${name}! آمادهٔ ادامهٔ ماجراجویی در زیست‌شناسی یازدهم، تست‌های جامع و آزمایشگاه سه‌بعدی هستی؟`;
             }
@@ -16609,12 +17485,43 @@ root.add(g);
         }
       }
 
+      // Compatibility helpers bridging v3 & channel modules to core awardRewards/updateHUD
+      if (typeof window.addXP !== "function") {
+        window.addXP = function (amount) {
+          const val = Number(amount) || 0;
+          if (val <= 0) return;
+          if (typeof awardRewards === "function") {
+            awardRewards(val, 0);
+          } else if (typeof state === "object" && state) {
+            state.xp = (state.xp || 0) + val;
+            if (typeof updateHUD === "function") updateHUD();
+          }
+        };
+      }
+      if (typeof window.addCoins !== "function") {
+        window.addCoins = function (amount) {
+          const val = Number(amount) || 0;
+          if (val <= 0) return;
+          if (typeof awardRewards === "function") {
+            awardRewards(0, val);
+          } else if (typeof state === "object" && state) {
+            state.coins = (state.coins || 0) + val;
+            if (typeof updateHUD === "function") updateHUD();
+          }
+        };
+      }
+      if (typeof window.renderHUD !== "function") {
+        window.renderHUD = function () {
+          if (typeof updateHUD === "function") updateHUD();
+        };
+      }
+
       // 1. LEITNER 3D FLASHCARDS
       let leitnerQueue = [];
       let leitnerIdx = 0;
       window.openLeitnerFlashcards = function () {
         ensureV3State();
-        const chFilter = typeof selectedArenaChapterId === "number" && selectedArenaChapterId > 0 ? selectedArenaChapterId : 0;
+        const chFilter = (typeof selectedArenaChapterId !== "undefined" && selectedArenaChapterId !== "all" && Number(selectedArenaChapterId) > 0) ? Number(selectedArenaChapterId) : 0;
         leitnerQueue = LEITNER_BANK.filter(c => !chFilter || c.ch === chFilter);
         if (!leitnerQueue.length) leitnerQueue = LEITNER_BANK.slice();
         // Prioritize lower Leitner boxes
@@ -16656,7 +17563,7 @@ root.add(g);
         ensureV3State();
         const cur = state.leitnerBoxes[id] || 1;
         state.leitnerBoxes[id] = known ? Math.min(3, cur + 1) : 1;
-        if (known && typeof addXP === "function") addXP(5);
+        if (known && typeof addXP === "function") addXP(2);
         state.dailyV3.questProgress = Math.min(state.dailyV3.questTarget, state.dailyV3.questProgress + 1);
         if (typeof saveState === "function") saveState();
         leitnerIdx = (leitnerIdx + 1) % leitnerQueue.length;
@@ -16717,8 +17624,9 @@ root.add(g);
         const fb = document.getElementById("hotspot-feedback");
         if (pickedId === target.id) {
           hotspotScore += 10;
-          if (typeof addXP === "function") addXP(10);
-          if (typeof addCoins === "function") addCoins(5);
+          const _hsc = typeof getScoringCfg === "function" ? getScoringCfg() : { hotspotXpPerCorrect: 4, hotspotCoinsPerCorrect: 1 };
+          if (typeof addXP === "function") addXP(_hsc.hotspotXpPerCorrect);
+          if (typeof addCoins === "function") addCoins(_hsc.hotspotCoinsPerCorrect);
           if (fb) fb.innerHTML = '<span class="text-emerald-400">آفرین! کاملاً درست بود (+۱۰ XP و +۵ سکه) ✅</span>';
           setTimeout(() => {
             hotspotSpotIdx++;
@@ -16729,7 +17637,8 @@ root.add(g);
             renderHotspotQuiz();
           }, 750);
         } else {
-          if (fb) fb.innerHTML = '<span class="text-rose-400">این نقطه بخش دیگری است! دوباره روی شکل امتحان کن ❌</span>';
+          if (typeof deductPenalty === "function") deductPenalty(typeof getScoringCfg === "function" ? getScoringCfg().hotspotWrongPenaltyXp : 3, "نقطهٔ اشتباه روی شکل");
+          if (fb) fb.innerHTML = '<span class="text-rose-400">این نقطه بخش دیگری است! (-۳ XP) دوباره روی شکل امتحان کن ❌</span>';
         }
       };
 
@@ -16744,7 +17653,7 @@ root.add(g);
       window.startSurvivalMode = function () {
         ensureV3State();
         if (typeof CHAPTERS_DATA === "undefined") return;
-        const chFilter = typeof selectedArenaChapterId === "number" && selectedArenaChapterId > 0 ? selectedArenaChapterId : 0;
+        const chFilter = (typeof selectedArenaChapterId !== "undefined" && selectedArenaChapterId !== "all" && Number(selectedArenaChapterId) > 0) ? Number(selectedArenaChapterId) : 0;
         survPool = [];
         CHAPTERS_DATA.forEach(ch => {
           if (!chFilter || ch.id === chFilter) {
@@ -16816,13 +17725,14 @@ root.add(g);
           survStreak++;
           const mult = Math.min(3, 1 + Math.floor(survStreak / 3));
           survScore += 10 * mult;
-          if (typeof addXP === "function") addXP(5 * mult);
+          if (typeof addXP === "function") addXP(2 * mult);
           ensureV3State();
           state.dailyV3.questProgress = Math.min(state.dailyV3.questTarget, state.dailyV3.questProgress + 1);
           if (typeof saveState === "function") saveState();
         } else {
           survHearts--;
           survStreak = 0;
+          if (typeof deductPenalty === "function") deductPenalty(typeof getScoringCfg === "function" ? getScoringCfg().survivalV3WrongPenaltyXp : 5, "پاسخ نادرست در حالت بقا");
         }
         nextSurvivalQuestion();
       };
@@ -16882,8 +17792,8 @@ root.add(g);
         ensureV3State();
         if (state.dailyV3.questClaimed || state.dailyV3.questProgress < state.dailyV3.questTarget) return;
         state.dailyV3.questClaimed = true;
-        if (typeof addCoins === "function") addCoins(40);
-        if (typeof addXP === "function") addXP(50);
+        if (typeof addCoins === "function") addCoins(15);
+        if (typeof addXP === "function") addXP(20);
         if (typeof saveState === "function") saveState();
         openDailyQuestWheelModal();
       };
@@ -16917,10 +17827,17 @@ root.add(g);
         const container = document.getElementById("profile-mastery-radar-card");
         if (!container || typeof CHAPTERS_DATA === "undefined") return;
 
-        const scores = CHAPTERS_DATA.map((ch, i) => {
-          const prog = (state.chapterProgress && state.chapterProgress[ch.id]) ? state.chapterProgress[ch.id] : 0;
-          const wrongCount = Array.isArray(state.wrongQuestions) ? state.wrongQuestions.filter(w => w.chapterId === ch.id).length : 0;
-          const base = Math.max(15, Math.min(100, Math.round(prog * 30 + (state.xp ? Math.min(50, state.xp / 20) : 20) - wrongCount * 4)));
+        const scores = CHAPTERS_DATA.map((ch) => {
+          const totalGoftars = (Array.isArray(ch.goftars) && ch.goftars.length) ? ch.goftars.length : 1;
+          const doneGoftars = Array.isArray(state.completedGoftars) && Array.isArray(ch.goftars)
+            ? ch.goftars.filter(g => state.completedGoftars.includes(g.id)).length
+            : 0;
+          const goftarRatio = doneGoftars / totalGoftars;
+          const quizScore = (state.chapterQuizScores && typeof state.chapterQuizScores[ch.id] === "number") ? state.chapterQuizScores[ch.id] : 0;
+          const wrongCount = Array.isArray(state.wrongQuestions)
+            ? state.wrongQuestions.filter(w => Number(w.chapId || w.chapterId) === Number(ch.id)).length
+            : 0;
+          const base = Math.max(15, Math.min(100, Math.round(goftarRatio * 55 + Math.min(30, quizScore * 3) + (state.xp ? Math.min(20, state.xp / 50) : 15) - wrongCount * 4)));
           return { id: ch.id, label: "ف" + ch.id, val: base };
         });
 
@@ -16988,7 +17905,7 @@ root.add(g);
       };
 
       window.shareReportCardToTelegram = function (taraz, avgPct) {
-        const name = (state && state.user && state.user.name) ? state.user.name : "داوطلب زیست‌سولو ۱۱";
+        const name = (state && (state.username || (state.user && state.user.name))) ? (state.username || state.user.name) : "داوطلب زیست‌سولو ۱۱";
         const text = `🧬 کارنامهٔ زیست‌سولو ۱۱ (${name})\n📊 میانگین تسلط ۹ فصل: ${avgPct}٪\n🎯 تراز تخمینی کنکور: ${taraz}\n🔥 بهترین رکورد حالت بقا: ${state.survivalBest || 0}\nبا ربات @Zist_solo_11_bot رقابت کن!`;
         if (window.Telegram && window.Telegram.WebApp && typeof window.Telegram.WebApp.openTelegramLink === "function") {
           window.Telegram.WebApp.openTelegramLink("https://t.me/share/url?url=" + encodeURIComponent("https://t.me/Zist_solo_11_bot") + "&text=" + encodeURIComponent(text));
@@ -16996,7 +17913,7 @@ root.add(g);
           navigator.share({ title: "کارنامه زیست‌سولو ۱۱", text }).catch(() => {});
         } else if (navigator.clipboard) {
           navigator.clipboard.writeText(text);
-          alert("متن کارنامه در حافظه کپی شد و آماده ارسال در تلگرام است!");
+          if (typeof showToast === "function") showToast("متن کارنامه در حافظه کپی شد و آماده ارسال در تلگرام است!", "emerald");
         }
       };
 
@@ -17075,7 +17992,7 @@ root.add(g);
                 <div class="w-11 h-11 rounded-2xl bg-sky-500/20 border border-sky-400/35 flex items-center justify-center text-2xl">📢</div>
                 <div>
                   <h3 class="text-sm sm:text-base font-black text-slate-900 dark:text-white">کانال رسمی تلگرام</h3>
-                  <p class="text-xs text-sky-400 font-bold" dir="ltr">${handleDisplay}</p>
+                  <p class="text-xs text-sky-400 font-bold" dir="ltr">${typeof escapeHtml === "function" ? escapeHtml(handleDisplay) : handleDisplay}</p>
                 </div>
               </div>
               <span class="px-2.5 py-1 rounded-full text-[10px] font-black ${joined ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/35' : 'bg-amber-500/20 text-amber-300 border border-amber-500/35'}">
